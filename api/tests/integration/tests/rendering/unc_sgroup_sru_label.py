@@ -9,7 +9,6 @@ sys.path.append(
 )
 from env_indigo import *  # noqa
 
-
 indigo = Indigo()
 renderer = IndigoRenderer(indigo)
 
@@ -44,8 +43,8 @@ def render_sru_label(label):
     indigo.setOption("render-output-format", "svg")
     rendered = renderer.renderToString(molecule)
     if label not in rendered:
-        raise AssertionError(f"Rendered output does not contain {label!r}")
-    print(f"Rendered SRU subscript: {label}")
+        raise AssertionError("Rendered output does not contain %r" % label)
+    print("Rendered SRU subscript: %s" % label)
 
 
 render_sru_label("7-9")
