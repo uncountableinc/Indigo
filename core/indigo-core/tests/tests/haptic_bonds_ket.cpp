@@ -173,6 +173,16 @@ namespace
         }
     })";
 
+    const char* KET_DUPLICATE_SGROUP_ATOM = R"({
+        "root": {"nodes": [{"$ref": "mol0"}]},
+        "mol0": {
+            "type": "molecule",
+            "atoms": [{"label": "C", "location": [0, 0, 0]}, {"label": "O", "location": [1, 0, 0]}],
+            "bonds": [{"type": 1, "atoms": [0, 1]}],
+            "sgroups": [{"type": "SUP", "atoms": [0, 0, 1]}]
+        }
+    })";
+
     // The two examples attached to ketcher#8390, with the molecule node that carries
     // the group added to root.nodes: the attached files list mol0 alone, which the
     // author confirmed to be a mistake in the example (KET-CONTRACT.md §3.3).
@@ -332,6 +342,18 @@ TEST_F(IndigoCoreHapticKetTest, HapticOnAnAlreadyBondedPairLeavesThatBondAlone)
     ASSERT_EQ(1, mol.edgeCount());
     EXPECT_EQ(BOND_SINGLE, mol.getBondOrder(mol.edgeBegin()));
     EXPECT_EQ(1, mol.haptic_bonds.count());
+}
+
+TEST_F(IndigoCoreHapticKetTest, DuplicateSGroupAtomIsAcceptedAndDeduplicated)
+{
+    Molecule mol;
+    loadKet(KET_DUPLICATE_SGROUP_ATOM, mol);
+
+    ASSERT_EQ(1, mol.sgroups.getSGroupCount());
+    const SGroup& sgroup = mol.sgroups.getSGroup(0);
+    ASSERT_EQ(2, sgroup.atoms.size());
+    EXPECT_TRUE((sgroup.atoms.at(0) == 0 && sgroup.atoms.at(1) == 1) ||
+                (sgroup.atoms.at(0) == 1 && sgroup.atoms.at(1) == 0));
 }
 
 TEST_F(IndigoCoreHapticKetTest, UnknownGroupIdIsRejected)

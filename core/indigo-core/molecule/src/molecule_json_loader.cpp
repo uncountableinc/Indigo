@@ -1212,8 +1212,7 @@ namespace
         {
             if (!atoms[i].IsInt() || !mol.hasVertex(atoms[i].GetInt()))
                 throw Error("%s refers to atom %s, which the molecule does not have", entry.name.c_str(), jsonText(atoms[i]).c_str());
-            if (!entry.atoms.insert(atoms[i].GetInt()).second)
-                throw Error("%s refers to atom %d twice", entry.name.c_str(), atoms[i].GetInt());
+            entry.atoms.insert(atoms[i].GetInt());
         }
         if (entry.atoms.empty() && !entry.query_component && entry.sg_type != SGroup::SG_TYPE_DAT)
             throw Error("%s has an empty '%s' array, which only a data S-group may have", entry.name.c_str(), KetKeyAtoms);
