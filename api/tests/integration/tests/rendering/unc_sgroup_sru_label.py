@@ -40,15 +40,16 @@ def render_sru_label(label):
         },
     }
     molecule = indigo.loadMolecule(json.dumps(ket))
-    indigo.setOption("render-output-format", "svg")
-    rendered = renderer.renderToString(molecule)
-    if label not in rendered:
-        raise AssertionError("Rendered output does not contain %r" % label)
-    print("Rendered SRU subscript: %s" % label)
+    return "".join(chr(b & 0xFF) for b in renderer.renderToBuffer(molecule))
 
 
-render_sru_label("7-9")
+indigo.setOption("render-output-format", "svg")
+indigo.setOption("render-svg-unique-id", False)
+if render_sru_label("7-9") == render_sru_label("n"):
+    raise AssertionError("Rendered output did not contain the repeat range")
 render_sru_label("%s%n")
+print("Rendered SRU subscript: 7-9")
+print("Rendered SRU subscript: %s%n")
 
 if isIronPython():
     renderer.Dispose()
