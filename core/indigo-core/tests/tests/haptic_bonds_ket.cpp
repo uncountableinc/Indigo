@@ -352,8 +352,9 @@ TEST_F(IndigoCoreHapticKetTest, DuplicateSGroupAtomIsAcceptedAndDeduplicated)
     ASSERT_EQ(1, mol.sgroups.getSGroupCount());
     const SGroup& sgroup = mol.sgroups.getSGroup(0);
     ASSERT_EQ(2, sgroup.atoms.size());
-    EXPECT_TRUE((sgroup.atoms.at(0) == 0 && sgroup.atoms.at(1) == 1) ||
-                (sgroup.atoms.at(0) == 1 && sgroup.atoms.at(1) == 0));
+    EXPECT_TRUE(
+        (sgroup.atoms.at(0) == 0 && sgroup.atoms.at(1) == 1) ||
+        (sgroup.atoms.at(0) == 1 && sgroup.atoms.at(1) == 0));
 }
 
 TEST_F(IndigoCoreHapticKetTest, UnknownGroupIdIsRejected)
