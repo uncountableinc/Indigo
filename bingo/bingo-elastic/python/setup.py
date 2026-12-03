@@ -21,7 +21,7 @@ Operating System :: MacOS
 
 setup(
     name="bingo_elastic",
-    version="1.50.0.rc2+unc36",
+    version="1.50.0.rc2+unc37",
     description="Cartridge that provides fast, scalable, and efficient storage and searching solution for chemical information using Elasticsearch",
     author="Ruslan Khyurri",
     author_email="ruslan_khyurri@epam.com",
@@ -36,7 +36,7 @@ setup(
     python_requires=">=3.7",
     packages=["bingo_elastic", "bingo_elastic.model"],
     install_requires=[
-        "epam.indigo==1.50.0.rc2+unc36",
+        "epam.indigo==1.50.0.rc2+unc37",
         "elasticsearch==7.16.2",
     ],
     extras_require={

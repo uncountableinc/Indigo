@@ -113,7 +113,7 @@ for filename, load in [
     ("rejected-connectivity-unknown", indigo.loadMoleculeFromFile),
     ("rejected-subtype-unknown", indigo.loadMoleculeFromFile),
     ("rejected-multiplier-missing", indigo.loadMoleculeFromFile),
-    ("rejected-atom-repeated", indigo.loadMoleculeFromFile),
+    ("accepted-atom-repeated", indigo.loadMoleculeFromFile),
     ("rejected-atoms-empty", indigo.loadMoleculeFromFile),
 ]:
     try:
