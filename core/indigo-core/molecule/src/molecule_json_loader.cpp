@@ -1383,9 +1383,12 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
         entry.created = grp_idx;
         SGroup& sgroup = mol.sgroups.getSGroup(grp_idx);
         // add atoms
+        std::unordered_set<int> added_atoms;
         for (rapidjson::SizeType j = 0; j < atoms.Size(); ++j)
         {
             int atom_idx = atoms[j].GetInt();
+            if (!added_atoms.insert(atom_idx).second)
+                continue;
             sgroup.atoms.push(atom_idx);
             if (sg_type == SGroup::SG_TYPE_MUL)
             {
