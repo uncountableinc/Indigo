@@ -1212,8 +1212,7 @@ namespace
         {
             if (!atoms[i].IsInt() || !mol.hasVertex(atoms[i].GetInt()))
                 throw Error("%s refers to atom %s, which the molecule does not have", entry.name.c_str(), jsonText(atoms[i]).c_str());
-            if (!entry.atoms.insert(atoms[i].GetInt()).second)
-                throw Error("%s refers to atom %d twice", entry.name.c_str(), atoms[i].GetInt());
+            entry.atoms.insert(atoms[i].GetInt());
         }
         if (entry.atoms.empty() && !entry.query_component && entry.sg_type != SGroup::SG_TYPE_DAT)
             throw Error("%s has an empty '%s' array, which only a data S-group may have", entry.name.c_str(), KetKeyAtoms);
@@ -1384,9 +1383,12 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
         entry.created = grp_idx;
         SGroup& sgroup = mol.sgroups.getSGroup(grp_idx);
         // add atoms
+        std::unordered_set<int> added_atoms;
         for (rapidjson::SizeType j = 0; j < atoms.Size(); ++j)
         {
             int atom_idx = atoms[j].GetInt();
+            if (!added_atoms.insert(atom_idx).second)
+                continue;
             sgroup.atoms.push(atom_idx);
             if (sg_type == SGroup::SG_TYPE_MUL)
             {

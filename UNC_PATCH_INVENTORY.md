@@ -46,11 +46,12 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | Abbreviation roles (MAT-77406) | 1 | 1 | 5 |
 | CDXML label styling (MAT-77102) | 2 | 2 | 20 |
 | CDX header at input start (MAT-102111) | 1 | n/a | `formats/unc_cdxml_reaction_embedded_cdx_header` |
+| KET repeated S-group atom tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.DuplicateSGroupAtomIsAcceptedAndDeduplicated` |
 
 ### File ownership
 
 - `molecule_sgroups.h` / `molecule_sgroups.cpp` — COP copolymer, COM/MON/MIX
-- `molecule_json_loader.cpp` — COM/MON/MIX, rg-label without `$refs`
+- `molecule_json_loader.cpp` — COM/MON/MIX, rg-label without `$refs`, KET repeated S-group atom tolerance
 - `molecule_json_saver.cpp` — COM/MON/MIX
 - `molfile_loader.cpp` — COM/MON/MIX
 - `molfile_saver.cpp` — COP copolymer (v2000 `M SCN` only), COM/MON/MIX, bracket export,
@@ -290,6 +291,7 @@ gone:
 | KET `compno` | kept as a read alias; the saver writes upstream's `componentOrder` |
 | KET `MON` type | kept: upstream's `isKetSGroupType` in `ket_keys.h` refuses MON in the KET reader and writer, so the fork ref of `formats/ket_polymer_sgroups` records `rejected-type-mon: loaded` |
 | bracket export, multi-string wrap, rg-label, gross formula, CIP, CDXML, abbreviation roles | reapplied unchanged |
+| KET repeated S-group atom | added after the merge: upstream 1.50 throws `refers to atom N twice` in the KET reader where 1.46 accepted a repeated atom, so stored structures failed to load. The fork reader skips the repeat in both `parseSGroups` and its validation pass |
 
 The ketcher fork reads `compno`. Until it moves to upstream 3.22, which reads `componentOrder`,
 a KET written by this release loses the component order in the fork's ketcher. Ship the platform
