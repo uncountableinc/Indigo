@@ -1,3 +1,10 @@
+# Indigo 1.50.0-rc.2-unc37
+Released 2026-12-03
+
+## Bugfixes and improvements
+* Uncountable fork: accept repeated atom references in KET S-groups.
+
+
 # Indigo 1.45.0
 Released 2026-07-10
 
