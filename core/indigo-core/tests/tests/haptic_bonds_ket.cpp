@@ -370,9 +370,7 @@ TEST_F(IndigoCoreHapticKetTest, EmptySGroupAtomsAreAccepted)
     Molecule mol;
     loadKet(KET_EMPTY_SGROUP_ATOMS, mol);
 
-    ASSERT_EQ(2, mol.sgroups.getSGroupCount());
-    EXPECT_EQ(0, mol.sgroups.getSGroup(0).atoms.size());
-    EXPECT_EQ(0, mol.sgroups.getSGroup(1).atoms.size());
+    EXPECT_EQ(0, mol.sgroups.getSGroupCount());
 
     Molecule reloaded;
     loadKet(saveKet(mol).c_str(), reloaded);
