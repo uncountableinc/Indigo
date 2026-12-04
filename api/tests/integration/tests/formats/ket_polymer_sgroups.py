@@ -114,7 +114,7 @@ for filename, load in [
     ("rejected-subtype-unknown", indigo.loadMoleculeFromFile),
     ("rejected-multiplier-missing", indigo.loadMoleculeFromFile),
     ("accepted-atom-repeated", indigo.loadMoleculeFromFile),
-    ("rejected-atoms-empty", indigo.loadMoleculeFromFile),
+    ("accepted-atoms-empty", indigo.loadMoleculeFromFile),
 ]:
     try:
         load(path(filename + ".ket"))
