@@ -1,3 +1,10 @@
+# Indigo 1.50.0-rc.2-unc39
+Released 2026-12-07
+
+## Bugfixes and improvements
+* Uncountable fork: subtract the electron mass of the net charge in the monoisotopic mass.
+
+
 # Indigo 1.50.0-rc.2-unc38
 Released 2026-12-03
 
