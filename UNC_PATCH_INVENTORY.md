@@ -48,6 +48,7 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | CDX header at input start (MAT-102111) | 1 | n/a | `formats/unc_cdxml_reaction_embedded_cdx_header` |
 | KET repeated S-group atom tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.DuplicateSGroupAtomIsAcceptedAndDeduplicated` |
 | KET empty S-group atoms tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.EmptySGroupAtomsAreAccepted` |
+| electron mass of net charge (MAT-112884) | 1 | n/a | `calc/mass_and_gross_fmla`, `service test_calculate_charged_components_mol` |
 
 ### File ownership
 
@@ -68,6 +69,19 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 - `reaction_multistep_detector.cpp` — abbreviation roles
 - `reaction_auto_loader.cpp` — CDX header at input start
 - `utils/indigo-service/backend/service/v2/indigo_api.py` — SDF reaction export
+- `molecule_mass.cpp` — electron mass of net charge
+
+## Electron mass of the net charge
+
+`MoleculeMass::monoisotopicMass` subtracts the CODATA 2018 electron mass for each unit of net
+charge of the atoms that it counts, so a cation is lighter and an anion is heavier than its neutral
+formula: `[NH4+]` gives 18.0338252 where upstream gives 18.0343738. Molecular weight, most abundant
+mass, nominal mass and the gross formula stay neutral. The bingo `test_mass` expectations of four
+charged queries (494, 591, 819, 1181) move by one in the first decimal with it.
+
+Upstream asks for the same correction in epam/Indigo#3571, which is open. At each bump, check
+whether upstream implemented it, and drop this patch if upstream now returns 18.0338252 for
+`[NH4+]`.
 
 ## Coverage
 
