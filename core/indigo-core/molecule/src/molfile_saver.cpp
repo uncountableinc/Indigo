@@ -296,8 +296,7 @@ void MolfileSaver::_saveMolecule(BaseMolecule& bmol, bool query)
     {
         // auto-detect the format: save to v3000 molfile only
         // if v2000 is not enough
-        _v2000 = !(pmol->hasHighlighting() || pmol->stereocenters.haveEnhancedStereocenter() ||
-                   pmol->hasBondDisplay() ||
+        _v2000 = !(pmol->hasHighlighting() || pmol->stereocenters.haveEnhancedStereocenter() || pmol->hasBondDisplay() ||
                    (pmol->vertexCount() > 999 || pmol->edgeCount() > 999 || pmol->tgroups.getTGroupCount()) || has_dat_xbonds || component_order_needs_v3000);
     }
 
