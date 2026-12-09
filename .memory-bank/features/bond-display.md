@@ -31,5 +31,5 @@ Canonical SMILES, InChI, formula, aromaticity and search ignore the display.
 
 ## Limitations
 
-V3000, CDX, CDXML and the renderer do not read or write the display yet. V2000, SMILES and the other
-formats have no place for it and drop it.
+V3000 reads and writes `DISP=BOLD`. V2000, SMILES, CDX, CDXML and the other formats have no place for
+it and drop it.

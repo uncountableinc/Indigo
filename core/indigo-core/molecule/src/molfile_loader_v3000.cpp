@@ -675,6 +675,7 @@ void MolfileLoader::_readCtab3000()
         for (i = 0; i < _bonds_num; i++)
         {
             int reacting_center = 0;
+            bool bold_display = false;
             // ENDPTS and ATTACH come in either order, so the record is turned into
             // an attachment group only after the whole record has been read. ATTACH
             // is optional, and a bare ENDPTS means the one-to-all form.
@@ -790,17 +791,22 @@ void MolfileLoader::_readCtab3000()
                 }
                 else if (strcmp(prop.ptr(), "DISP") == 0)
                 {
-                    while (!strscan.isEOF())
-                    {
-                        char c = strscan.readChar();
-                        if (c == ' ')
-                            break;
-                    }
+                    QS_DEF(Array<char>, display);
+                    strscan.readWord(display, 0);
+                    bold_display = strcmp(display.ptr(), "BOLD") == 0;
                 }
                 else
                 {
                     throw Error("unsupported property of CTAB3000 (in BOND block): %s", prop.ptr());
                 }
+            }
+
+            if (bold_display)
+            {
+                int bond_order = _bmol->getBondOrder(i);
+                if (bond_order < BOND_SINGLE || bond_order > BOND_AROMATIC || _bmol->getBondDirection(i) != BOND_DIRECTION_MONO || _bmol->cis_trans.isIgnored(i))
+                    throw Error("bond #%d: a bold display needs a single, double, triple or aromatic bond without stereo", i);
+                _bmol->setBondDisplay(i, BOND_DISPLAY_BOLD);
             }
 
             if (!endpoints.empty())

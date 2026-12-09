@@ -1,0 +1,12 @@
+*** V3000 molecule bond display ***
+auto version: True
+auto display: True
+auto round trip: mol0:3-4, mol0:4-5, mol0:5-0
+V2000 display: False
+V2000 round trip: none
+*** V3000 reaction bond display ***
+auto version: True
+auto display: True
+auto round trip: mol0:0-1
+V2000 display: False
+V2000 round trip: none
