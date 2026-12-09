@@ -12562,7 +12562,7 @@
     {
         "query_id": 494,
         "query_type": "mass(monoisotopic-mass)",
-        "expected": 2821.9
+        "expected": 2821.8
     },
     {
         "query_id": 495,
@@ -13047,7 +13047,7 @@
     {
         "query_id": 591,
         "query_type": "mass(monoisotopic-mass)",
-        "expected": 317.8
+        "expected": 317.9
     },
     {
         "query_id": 592,
@@ -14187,7 +14187,7 @@
     {
         "query_id": 819,
         "query_type": "mass(monoisotopic-mass)",
-        "expected": 13395.7
+        "expected": 13395.8
     },
     {
         "query_id": 820,
@@ -15997,7 +15997,7 @@
     {
         "query_id": 1181,
         "query_type": "mass(monoisotopic-mass)",
-        "expected": 6253.3
+        "expected": 6253.4
     },
     {
         "query_id": 1182,

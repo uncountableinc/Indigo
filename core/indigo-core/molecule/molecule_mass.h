@@ -63,7 +63,8 @@ namespace indigo
         double mostAbundantMass(BaseMolecule& mol);
 
         /* Mass of a molecule calculated using the mass of
-         * the most abundant isotope of each element.
+         * the most abundant isotope of each element, corrected
+         * by the electron mass for its net charge.
          * Notes: in Marvin it is called Exact Mass
          */
         double monoisotopicMass(BaseMolecule& mol);

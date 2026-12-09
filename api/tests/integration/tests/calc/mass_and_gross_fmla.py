@@ -395,3 +395,14 @@ handleMoleculeWithExceptions(m)
 print("*** Gross formula ignoring isotopes ***")
 indigo.setOption("gross-formula-add-isotopes", False)
 handleMoleculeWithExceptions(m)
+
+print("*** Electron mass of the net charge in monoisotopic mass ***")
+for smiles in (
+    "[NH4+]",
+    "C[N+](C)(C)C",
+    "[OH-]",
+    "C[N+](C)(C)C.[OH-]",
+    "[O-2]",
+):
+    m = indigo.loadMolecule(smiles)
+    print("%s %0.7f %s" % (smiles, m.monoisotopicMass(), m.grossFormula()))
