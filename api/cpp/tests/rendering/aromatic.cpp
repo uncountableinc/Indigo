@@ -28,18 +28,18 @@ using namespace indigo;
 namespace
 {
 
-std::vector<Vec2f> hexagon(float x_scale, float y_scale, float rotation = 0)
-{
-    std::vector<Vec2f> points;
-    for (int i = 0; i < 6; ++i)
+    std::vector<Vec2f> hexagon(float x_scale, float y_scale, float rotation = 0)
     {
-        float angle = static_cast<float>(i) * static_cast<float>(M_PI) / 3;
-        Vec2f point(x_scale * cos(angle), y_scale * sin(angle));
-        point.rotate(rotation);
-        points.push_back(point);
+        std::vector<Vec2f> points;
+        for (int i = 0; i < 6; ++i)
+        {
+            float angle = static_cast<float>(i) * static_cast<float>(M_PI) / 3;
+            Vec2f point(x_scale * cos(angle), y_scale * sin(angle));
+            point.rotate(rotation);
+            points.push_back(point);
+        }
+        return points;
     }
-    return points;
-}
 
 }
 
