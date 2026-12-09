@@ -49,8 +49,6 @@ namespace
     }
 }
 
-}
-
 RingMarkerGeometry indigo::fitRingMarkerGeometry(const std::vector<Vec2f>& points)
 {
     RingMarkerGeometry geometry;
