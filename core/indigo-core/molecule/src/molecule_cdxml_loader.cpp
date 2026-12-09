@@ -1046,8 +1046,7 @@ int MoleculeCdxmlLoader::_addBond(Molecule& mol, const CdxmlBond& bond, int begi
         mol.cis_trans.ignore(bond_idx);
     else if (direction > 0 && order == BOND_SINGLE)
         mol.setBondDirection(bond_idx, direction);
-    if (_pmol != nullptr && bond.display == kCDXBondDisplay_Bold && direction == BOND_DIRECTION_MONO && order >= BOND_SINGLE &&
-        order <= BOND_AROMATIC)
+    if (_pmol != nullptr && bond.display == kCDXBondDisplay_Bold && direction == BOND_DIRECTION_MONO && order >= BOND_SINGLE && order <= BOND_AROMATIC)
         mol.setBondDisplay(bond_idx, BOND_DISPLAY_BOLD);
     if (bond.reaction_center > 0)
         mol.reaction_bond_reacting_center[bond_idx] = bond.reaction_center;
