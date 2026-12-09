@@ -169,10 +169,27 @@ void MoleculeRenderInternal::_renderRings()
                 if (_edgeIsHighlighted(be.bid))
                     _cw.setHighlight();
                 float a0 = ring.angles[k], a1 = ring.angles[(k + 1) % ring.bondEnds.size()];
+                if (ring.marker.useEllipse)
+                {
+                    Vec2f majorAxis(cos(ring.marker.rotation), sin(ring.marker.rotation));
+                    Vec2f minorAxis(-majorAxis.y, majorAxis.x);
+                    Vec2f first = _ad(be.aid).pos - ring.center;
+                    BondEnd& next = _be(ring.bondEnds[(k + 1) % ring.bondEnds.size()]);
+                    Vec2f second = _ad(next.aid).pos - ring.center;
+                    a0 = atan2(Vec2f::dot(first, minorAxis) / ring.marker.radiusY, Vec2f::dot(first, majorAxis) / ring.marker.radiusX);
+                    a1 = atan2(Vec2f::dot(second, minorAxis) / ring.marker.radiusY, Vec2f::dot(second, majorAxis) / ring.marker.radiusX);
+                }
+                float start = std::min(a0, a1);
+                float end = std::max(a0, a1);
                 if (fabs(a1 - a0) > M_PI)
-                    _cw.drawArc(ring.center, r, std::max(a0, a1), std::min(a0, a1));
+                {
+                    start = end;
+                    end = std::min(a0, a1);
+                }
+                if (ring.marker.useEllipse)
+                    _cw.drawEllipseArc(ring.center, ring.marker.radiusX, ring.marker.radiusY, ring.marker.rotation, start, end);
                 else
-                    _cw.drawArc(ring.center, r, std::min(a0, a1), std::max(a0, a1));
+                    _cw.drawArc(ring.center, r, start, end);
                 if (_edgeIsHighlighted(be.bid))
                     _cw.resetHighlight();
             }

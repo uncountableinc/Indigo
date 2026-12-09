@@ -68,6 +68,7 @@ namespace indigo
         void removeStoredTransform();
         void drawRectangle(const Vec2f& v1, const Vec2f& sz);
         void drawEllipse(const Vec2f& v1, const Vec2f& v2);
+        void drawEllipseArc(const Vec2f& center, float radius_x, float radius_y, float rotation, float a0, float a1);
         void drawHalfEllipse(const Vec2f& v1, const Vec2f& v2, const float height, const bool is_negative = false);
 
         void drawItemBackground(const RenderItem& item);

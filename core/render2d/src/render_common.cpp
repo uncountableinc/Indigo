@@ -259,6 +259,7 @@ void Ring::clear()
     aromatic = true;
     center.set(0, 0);
     radius = 0;
+    marker = RingMarkerGeometry();
 }
 
 MoleculeRenderData::MoleculeRenderData()
