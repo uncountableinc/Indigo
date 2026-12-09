@@ -467,7 +467,6 @@ namespace indigo
                                                                                        {kCDXBondDisplay_WedgeEnd, {BOND_UP, true}},
                                                                                        {kCDXBondDisplay_HollowWedgeBegin, {BOND_UP, false}},
                                                                                        {kCDXBondDisplay_HollowWedgeEnd, {BOND_UP, true}},
-                                                                                       {kCDXBondDisplay_Bold, {BOND_UP, false}},
                                                                                        {kCDXBondDisplay_Wavy, {BOND_EITHER, false}}};
 
     const std::unordered_map<std::string, EnhancedStereoType> kCDXEnhancedStereoStrToID = {{"Unspecified", EnhancedStereoType::UNSPECIFIED},
