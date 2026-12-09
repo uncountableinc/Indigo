@@ -459,7 +459,8 @@ namespace indigo
                                                                                {kCDXBondDisplay_Dot, "Dot"},
                                                                                {kCDXBondDisplay_DashDot, "DashDot"}};
 
-    static const std::unordered_map<int, std::pair<int, bool>> display_to_direction = {{kCDXBondDisplay_WedgedHashBegin, {BOND_DOWN, false}},
+    static const std::unordered_map<int, std::pair<int, bool>> display_to_direction = {{kCDXBondDisplay_Bold, {BOND_UP, false}},
+                                                                                       {kCDXBondDisplay_WedgedHashBegin, {BOND_DOWN, false}},
                                                                                        {kCDXBondDisplay_WedgedHashEnd, {BOND_DOWN, true}},
                                                                                        {kCDXBondDisplay_Hash, {BOND_DOWN, false}},
                                                                                        {kCDXBondDisplay_Dash, {BOND_DOWN, false}},
