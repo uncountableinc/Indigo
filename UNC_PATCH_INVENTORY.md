@@ -49,17 +49,19 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | KET repeated S-group atom tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.DuplicateSGroupAtomIsAcceptedAndDeduplicated` |
 | KET empty S-group atoms tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.EmptySGroupAtomsAreAccepted` |
 | electron mass of net charge (MAT-112884) | 1 | n/a | `calc/mass_and_gross_fmla`, `service test_calculate_charged_components_mol` |
+| KET bond display (bold) | 5 | n/a | `formats/ket_bond_display` |
 
 ### File ownership
 
 - `molecule_sgroups.h` / `molecule_sgroups.cpp` — COP copolymer, COM/MON/MIX
 - `molecule_json_loader.cpp` — COM/MON/MIX, rg-label without `$refs`, KET repeated S-group atom tolerance,
-  KET empty S-group atoms tolerance
-- `molecule_json_saver.cpp` — COM/MON/MIX
+  KET empty S-group atoms tolerance, KET bond display
+- `molecule_json_saver.cpp` — COM/MON/MIX, KET bond display
 - `molfile_loader.cpp` — COM/MON/MIX
 - `molfile_saver.cpp` — COP copolymer (v2000 `M SCN` only), COM/MON/MIX, bracket export,
   multi-string wrapping
-- `base_molecule.cpp` — COM/MON/MIX
+- `base_molecule.cpp` — COM/MON/MIX, KET bond display
+- `base_molecule.h` / `base_molecule_misc.cpp` — KET bond display
 - `molecule_layout.cpp` — bracket export, COP copolymer (bracket placement)
 - `molecule_gross_formula.cpp` — gross formula isotope reset
 - `molecule_cip_calculator.h` / `.cpp` — CIP R/S, CIP axial P/M, CIP automorphism gate
@@ -70,6 +72,14 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 - `reaction_auto_loader.cpp` — CDX header at input start
 - `utils/indigo-service/backend/service/v2/indigo_api.py` — SDF reaction export
 - `molecule_mass.cpp` — electron mass of net charge
+
+## KET bond display
+
+A KET bond may carry `"display": "bold"`, the ChemDraw Bold display with no chemical meaning. The
+molecule keeps it in a per-bond side table that clone, submolecule, merge, bond and atom removal
+and bond flipping maintain, and the KET saver writes it back. The loader rejects another value, and
+bold on a bond with stereo or a type outside 1 to 4. Upstream has no bond display. Behaviour:
+[.memory-bank/features/bond-display.md](.memory-bank/features/bond-display.md).
 
 ## Electron mass of the net charge
 

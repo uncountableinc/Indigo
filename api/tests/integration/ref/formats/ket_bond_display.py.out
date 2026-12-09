@@ -1,0 +1,24 @@
+*** KET bond display ***
+bond_display_bold.ket:SUCCEED
+loaded: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+plain output has a display key: False
+canonical SMILES equal: True
+query: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+clone: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+submolecule: mol0:0-1(type 2), mol0:1-2(type 1), mol0:2-3(type 2)
+merge: mol1:3-4(type 2), mol1:4-5(type 1), mol1:5-0(type 2)
+plain bond removed: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+bold bond removed and re-added: mol0:3-4(type 2), mol0:5-0(type 2)
+atom removed and re-added: mol0:5-0(type 2)
+layout: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+clean2d: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+aromatize: mol0:3-4(type 4), mol0:4-5(type 4), mol0:5-0(type 4)
+dearomatize: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+unfold hydrogens: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+fold hydrogens: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+canonical SMILES after hydrogens: True
+CIP: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+*** KET bond display errors ***
+bond_display_unknown: molecule json loader: bond #0 has an unsupported display value
+bond_display_stereo: molecule json loader: bond #6: a bold display needs a single, double, triple or aromatic bond without stereo
+bond_display_any_bond: molecule json loader: bond #6: a bold display needs a single, double, triple or aromatic bond without stereo

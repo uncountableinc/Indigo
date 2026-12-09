@@ -957,6 +957,17 @@ void MoleculeJsonLoader::parseBonds(const rapidjson::Value& bonds, BaseMolecule&
                     _pqmol->selectBond(bond_idx);
             }
         }
+        if (b.HasMember("display"))
+        {
+            const Value& display = b["display"];
+            if (!display.IsString() || std::string(display.GetString()) != "bold")
+                throw Error("bond #%d has an unsupported display value", i);
+            int order = b.HasMember("type") ? b["type"].GetInt() : BOND_ZERO;
+            int stereo = b.HasMember("stereo") ? b["stereo"].GetInt() : BIOVIA_STEREO_NO;
+            if (b.HasMember("customQuery") || order < BOND_SINGLE || order > BOND_AROMATIC || stereo != BIOVIA_STEREO_NO)
+                throw Error("bond #%d: a bold display needs a single, double, triple or aromatic bond without stereo", i);
+            mol.setBondDisplay(bond_idx, BOND_DISPLAY_BOLD);
+        }
     }
 }
 
