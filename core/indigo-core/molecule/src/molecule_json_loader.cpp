@@ -968,6 +968,19 @@ void MoleculeJsonLoader::parseBonds(const rapidjson::Value& bonds, BaseMolecule&
                 throw Error("bond #%d: a bold display needs a single, double, triple or aromatic bond without stereo", i);
             mol.setBondDisplay(bond_idx, BOND_DISPLAY_BOLD);
         }
+        if (b.HasMember(KetKeyCrossing))
+        {
+            const Value& crossing = b[KetKeyCrossing];
+            if (!crossing.IsString())
+                throw Error("bond #%d has an unsupported crossing value", i);
+            const std::string crossing_value = crossing.GetString();
+            if (crossing_value == "front")
+                mol.setBondCrossing(bond_idx, BOND_CROSSING_FRONT);
+            else if (crossing_value == "back")
+                mol.setBondCrossing(bond_idx, BOND_CROSSING_BACK);
+            else
+                throw Error("bond #%d has an unsupported crossing value", i);
+        }
     }
 }
 
