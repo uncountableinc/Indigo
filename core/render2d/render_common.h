@@ -25,6 +25,7 @@
 #include "molecule/elements.h"
 #include "reaction/base_reaction.h"
 #include "render_cdxml.h"
+#include "ring_marker_geometry.h"
 
 #include <memory>
 #include <string>
@@ -373,6 +374,7 @@ namespace indigo
         bool aromatic;
         Vec2f center;
         float radius;
+        RingMarkerGeometry marker;
 
     private:
         Ring(const Ring& r);

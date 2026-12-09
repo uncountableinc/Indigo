@@ -26,6 +26,7 @@
 #include "reaction/query_reaction.h"
 #include "reaction/reaction.h"
 #include "render_context.h"
+#include "ring_marker_geometry.h"
 #include <regex>
 
 #ifdef _WIN32
@@ -1312,12 +1313,16 @@ void MoleculeRenderInternal::_findRings()
         Ring& ring = _data.rings[i];
 
         Array<Vec2f> pp;
+        std::vector<Vec2f> points;
         for (int j = 0; j < ring.bondEnds.size(); ++j)
+        {
             pp.push().copy(_ad(_be(ring.bondEnds[j]).aid).pos);
+            points.push_back(pp.top());
+        }
 
-        for (int j = 0; j < ring.bondEnds.size(); ++j)
-            ring.center.add(pp[j]);
-        ring.center.scale(1.0f / ring.bondEnds.size());
+        ring.marker = fitRingMarkerGeometry(points);
+        ring.center = ring.marker.center;
+        float radius = -1;
 
         //{
         //   TextItem ti;
@@ -1328,18 +1333,17 @@ void MoleculeRenderInternal::_findRings()
         //   _cw.drawTextItemText(ti);
         //}
 
-        float r = -1;
         for (int j = 0; j < ring.bondEnds.size(); ++j)
         {
             Vec2f df;
             BondEnd& be = _be(ring.bondEnds[j]);
             df.diff(pp[j], ring.center);
-            float l = fabs(Vec2f::dot(df, be.lnorm));
-            if (r < 0 || l < r)
-                r = l;
+            float distance = fabs(Vec2f::dot(df, be.lnorm));
+            if (radius < 0 || distance < radius)
+                radius = distance;
             ring.angles.push(atan2(df.y, df.x));
         }
-        ring.radius = r;
+        ring.radius = radius;
 
         ring.aromatic = true;
         int dblBondCount = 0;

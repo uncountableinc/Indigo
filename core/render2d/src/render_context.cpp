@@ -527,6 +527,22 @@ void RenderContext::drawEllipse(const Vec2f& v1, const Vec2f& v2)
     cairoCheckStatus();
 }
 
+void RenderContext::drawEllipseArc(const Vec2f& center, float radius_x, float radius_y, float rotation, float a0, float a1)
+{
+    cairo_new_path(_cr);
+    cairo_matrix_t save_matrix;
+    cairo_get_matrix(_cr, &save_matrix);
+    cairo_translate(_cr, center.x, center.y);
+    cairo_rotate(_cr, rotation);
+    cairo_scale(_cr, radius_x, radius_y);
+    cairo_arc(_cr, 0, 0, 1, a0, a1);
+    cairo_set_matrix(_cr, &save_matrix);
+    checkPathNonEmpty();
+    bbIncludePath(true);
+    cairo_stroke(_cr);
+    cairoCheckStatus();
+}
+
 void RenderContext::drawItemBackground(const RenderItem& item)
 {
     cairo_rectangle(_cr, item.bbp.x, item.bbp.y, item.bbsz.x, item.bbsz.y);
