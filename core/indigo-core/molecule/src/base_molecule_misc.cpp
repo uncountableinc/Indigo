@@ -410,6 +410,25 @@ void BaseMolecule::setBondDisplay(int idx, int display)
         _bond_displays[idx] = display;
 }
 
+int BaseMolecule::getBondCrossing(int idx) const
+{
+    auto crossing = _bond_crossings.find(idx);
+    return crossing == _bond_crossings.end() ? BOND_CROSSING_NONE : crossing->second;
+}
+
+bool BaseMolecule::hasBondCrossing() const
+{
+    return !_bond_crossings.empty();
+}
+
+void BaseMolecule::setBondCrossing(int idx, int crossing)
+{
+    if (crossing == BOND_CROSSING_NONE)
+        _bond_crossings.erase(idx);
+    else
+        _bond_crossings[idx] = crossing;
+}
+
 void BaseMolecule::clearBondDirections()
 {
     _bond_directions.clear();

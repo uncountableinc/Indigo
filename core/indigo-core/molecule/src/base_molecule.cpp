@@ -113,6 +113,7 @@ void BaseMolecule::clear()
     _hl_bonds.clear();
     _bond_directions.clear();
     _bond_displays.clear();
+    _bond_crossings.clear();
     custom_collections.clear();
 
     reaction_atom_mapping.clear();
@@ -411,6 +412,9 @@ void BaseMolecule::_mergeWithSubmolecule_Sub(BaseMolecule& mol, const Array<int>
         auto display = mol._bond_displays.find(j);
         if (display != mol._bond_displays.end())
             _bond_displays[edge_idx] = display->second;
+        auto crossing = mol._bond_crossings.find(j);
+        if (crossing != mol._bond_crossings.end())
+            _bond_crossings[edge_idx] = crossing->second;
 
         if (mol.isBondSelected(j))
             selectBond(edge_idx);
@@ -694,6 +698,13 @@ void BaseMolecule::flipBond(int atom_parent, int atom_from, int atom_to)
     {
         _bond_displays[new_bond_idx] = display->second;
         _bond_displays.erase(display);
+    }
+
+    auto crossing = _bond_crossings.find(src_bond_idx);
+    if (crossing != _bond_crossings.end())
+    {
+        _bond_crossings[new_bond_idx] = crossing->second;
+        _bond_crossings.erase(crossing);
     }
 
     // sgroups
@@ -1070,6 +1081,7 @@ void BaseMolecule::removeAtoms(const Array<int>& indices)
             if (getBondDirection(b_idx) > 0)
                 setBondDirection(b_idx, BOND_DIRECTION_MONO);
             _bond_displays.erase(b_idx);
+            _bond_crossings.erase(b_idx);
         }
     }
 
@@ -1144,6 +1156,7 @@ void BaseMolecule::removeBonds(const Array<int>& indices)
             setBondDirection(indices[i], BOND_DIRECTION_MONO);
         removeEdge(indices[i]);
         _bond_displays.erase(indices[i]);
+        _bond_crossings.erase(indices[i]);
         _bond_annotations.erase(indices[i]);
     }
     updateEditRevision();
