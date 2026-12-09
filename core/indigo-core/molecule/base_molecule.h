@@ -711,6 +711,7 @@ namespace indigo
         // A display applies only to a single, double, triple or aromatic bond without stereo:
         // on any other bond the stored value reads as BOND_DISPLAY_NONE.
         int getBondDisplay(int idx) const;
+        bool hasBondDisplay() const;
         void setBondDisplay(int idx, int display);
 
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping);

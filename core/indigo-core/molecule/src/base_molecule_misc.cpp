@@ -394,6 +394,14 @@ int BaseMolecule::getBondDisplay(int idx) const
     return display->second;
 }
 
+bool BaseMolecule::hasBondDisplay() const
+{
+    for (int i = edgeBegin(); i < edgeEnd(); i = edgeNext(i))
+        if (getBondDisplay(i) != BOND_DISPLAY_NONE)
+            return true;
+    return false;
+}
+
 void BaseMolecule::setBondDisplay(int idx, int display)
 {
     if (display == BOND_DISPLAY_NONE)
