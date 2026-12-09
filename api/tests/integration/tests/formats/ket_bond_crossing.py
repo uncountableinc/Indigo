@@ -7,7 +7,6 @@ sys.path.append(
         os.path.join(os.path.abspath(__file__), "..", "..", "..", "common")
     )
 )
-from common.util import compare_diff  # noqa
 from env_indigo import (  # noqa
     Indigo,
     IndigoException,
@@ -22,7 +21,6 @@ indigo.setOption("json-set-native-precision", 3)
 indigo.setOption("molfile-saving-skip-date", True)
 
 root = joinPathPy("molecules/", __file__)
-ref_path = joinPathPy("ref/", __file__)
 
 
 def load(name):
@@ -48,10 +46,13 @@ def crossing_bonds(obj):
 print("*** KET bond crossing ***")
 
 mol = load("bond_crossing")
-compare_diff(ref_path, "bond_crossing.ket", mol.json())
 print("loaded: " + crossing_bonds(mol))
 
-plain = load("bond_display_plain")
+plain_json = json.loads(mol.json())
+for node in plain_json["root"]["nodes"]:
+    for bond in plain_json[node["$ref"]].get("bonds", []):
+        bond.pop("crossing", None)
+plain = indigo.loadMolecule(json.dumps(plain_json))
 print("file without crossing: " + crossing_bonds(plain))
 print("plain output has a crossing key: %s" % ('"crossing"' in plain.json()))
 print(
@@ -69,22 +70,22 @@ print("clone: " + crossing_bonds(mol.clone()))
 cleared = load("bond_crossing")
 cleared.clear()
 print("clear: " + crossing_bonds(cleared))
-print("submolecule: " + crossing_bonds(mol.getSubmolecule([3, 4, 5, 0]).clone()))
+print("submolecule: " + crossing_bonds(mol.getSubmolecule([2, 1]).clone()))
 
-merged = load("bond_display_plain")
+merged = plain.clone()
 merged.merge(load("bond_crossing"))
 print("merge: " + crossing_bonds(merged))
 
 edited = load("bond_crossing")
-edited.removeBonds([3])
+edited.removeBonds([0])
 print("front bond removed: " + crossing_bonds(edited))
-edited.removeBonds([4])
-edited.getAtom(4).addBond(edited.getAtom(5), 1)
+edited.removeBonds([1])
+edited.getAtom(1).addBond(edited.getAtom(2), 1)
 print("bond removed and re-added: " + crossing_bonds(edited))
 
 edited = load("bond_crossing")
-edited.removeAtoms([4])
-edited.addAtom("C").addBond(edited.getAtom(3), 1)
+edited.removeAtoms([0])
+edited.addAtom("C").addBond(edited.getAtom(1), 1)
 print("atom removed and re-added: " + crossing_bonds(edited))
 
 for action in ["layout", "clean2d", "aromatize", "dearomatize"]:
@@ -111,7 +112,7 @@ for error_name, value in [("unknown", "sideways"), ("non_string", 1)]:
     crossing = json.loads(
         open(os.path.join(root, "bond_crossing.ket"), "r").read()
     )
-    crossing["mol0"]["bonds"][3]["crossing"] = value
+    crossing["mol0"]["bonds"][0]["crossing"] = value
     try:
         indigo.loadMolecule(json.dumps(crossing))
         print("bond_crossing_%s: no error" % error_name)

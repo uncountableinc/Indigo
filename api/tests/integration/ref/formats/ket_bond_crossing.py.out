@@ -1,27 +1,26 @@
 *** KET bond crossing ***
-bond_crossing.ket:SUCCEED
-loaded: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+loaded: mol0:0-1(front), mol0:1-2(back)
 file without crossing: none
 plain output has a crossing key: False
 canonical SMILES equal: True
 molfile output has a crossing key: False
 CDXML output has a crossing key: False
-query: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
-clone: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+query: mol0:0-1(front), mol0:1-2(back)
+clone: mol0:0-1(front), mol0:1-2(back)
 clear: none
-submolecule: mol0:0-1(front), mol0:1-2(back), mol0:2-3(front)
-merge: mol1:3-4(front), mol1:4-5(back), mol1:5-0(front)
-front bond removed: mol0:4-5(back), mol0:5-0(front)
-bond removed and re-added: mol0:5-0(front)
-atom removed and re-added: mol0:5-0(front)
-layout: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
-clean2d: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
-aromatize: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
-dearomatize: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
-unfold hydrogens: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
-fold hydrogens: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+submolecule: mol0:1-0(back)
+merge: mol1:0-1(front), mol1:1-2(back)
+front bond removed: mol1:0-1(back)
+bond removed and re-added: none
+atom removed and re-added: mol0:1-2(back)
+layout: mol0:0-1(front), mol0:1-2(back)
+clean2d: mol0:0-1(front), mol0:1-2(back)
+aromatize: mol0:0-1(front), mol0:1-2(back)
+dearomatize: mol0:0-1(front), mol0:1-2(back)
+unfold hydrogens: mol0:0-1(front), mol0:1-2(back)
+fold hydrogens: mol0:0-1(front), mol0:1-2(back)
 canonical SMILES after hydrogens: True
-CIP: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+CIP: mol0:0-1(front), mol0:1-2(back)
 *** KET bond crossing errors ***
-bond_crossing_unknown: molecule json loader: bond #3 has an unsupported crossing value
-bond_crossing_non_string: molecule json loader: bond #3 has an unsupported crossing value
+bond_crossing_unknown: molecule json loader: bond #0 has an unsupported crossing value
+bond_crossing_non_string: molecule json loader: bond #0 has an unsupported crossing value
