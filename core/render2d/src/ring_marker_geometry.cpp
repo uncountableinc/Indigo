@@ -25,29 +25,28 @@ using namespace indigo;
 namespace
 {
 
-constexpr float RING_MARKER_AXIS_RATIO_THRESHOLD = 0.95f;
-constexpr float RING_MARKER_EPSILON = 1e-6f;
-constexpr float RING_MARKER_SCALE = 0.75f;
+    constexpr float RING_MARKER_AXIS_RATIO_THRESHOLD = 0.95f;
+    constexpr float RING_MARKER_EPSILON = 1e-6f;
+    constexpr float RING_MARKER_SCALE = 0.75f;
 
-bool isConvex(const std::vector<Vec2f>& points)
-{
-    float sign = 0;
-    for (size_t i = 0; i < points.size(); ++i)
+    bool isConvex(const std::vector<Vec2f>& points)
     {
-        const Vec2f& a = points[i];
-        const Vec2f& b = points[(i + 1) % points.size()];
-        const Vec2f& c = points[(i + 2) % points.size()];
-        float cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
-        if (std::fabs(cross) < RING_MARKER_EPSILON)
-            continue;
-        if (sign == 0)
-            sign = cross;
-        else if (sign * cross < 0)
-            return false;
+        float sign = 0;
+        for (size_t i = 0; i < points.size(); ++i)
+        {
+            const Vec2f& a = points[i];
+            const Vec2f& b = points[(i + 1) % points.size()];
+            const Vec2f& c = points[(i + 2) % points.size()];
+            float cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+            if (std::fabs(cross) < RING_MARKER_EPSILON)
+                continue;
+            if (sign == 0)
+                sign = cross;
+            else if (sign * cross < 0)
+                return false;
+        }
+        return sign != 0;
     }
-    return sign != 0;
-}
-
 }
 
 RingMarkerGeometry indigo::fitRingMarkerGeometry(const std::vector<Vec2f>& points)
