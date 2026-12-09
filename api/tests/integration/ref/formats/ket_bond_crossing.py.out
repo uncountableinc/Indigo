@@ -1,0 +1,27 @@
+*** KET bond crossing ***
+bond_crossing.ket:SUCCEED
+loaded: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+file without crossing: none
+plain output has a crossing key: False
+canonical SMILES equal: True
+molfile output has a crossing key: False
+CDXML output has a crossing key: False
+query: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+clone: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+clear: none
+submolecule: mol0:0-1(front), mol0:1-2(back), mol0:2-3(front)
+merge: mol1:3-4(front), mol1:4-5(back), mol1:5-0(front)
+front bond removed: mol0:4-5(back), mol0:5-0(front)
+bond removed and re-added: mol0:5-0(front)
+atom removed and re-added: mol0:5-0(front)
+layout: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+clean2d: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+aromatize: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+dearomatize: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+unfold hydrogens: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+fold hydrogens: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+canonical SMILES after hydrogens: True
+CIP: mol0:3-4(front), mol0:4-5(back), mol0:5-0(front)
+*** KET bond crossing errors ***
+bond_crossing_unknown: molecule json loader: bond #3 has an unsupported crossing value
+bond_crossing_non_string: molecule json loader: bond #3 has an unsupported crossing value
