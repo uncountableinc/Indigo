@@ -22,6 +22,8 @@ feature file must stay true across a refactor.
   today (KET, rendering) and what does not (V3000, the C API, layout)
 - [ket-sgroups.md](./ket-sgroups.md) — S-groups in KET: component, mixture and formulation, nesting by `parentId`
   or by atom containment, what makes a document fail to load
+- [bond-display.md](./bond-display.md) — the display-only bold bond in KET: what loads, what is rejected, what
+  survives an edit
 - [sgroup-brackets.md](./sgroup-brackets.md) — brackets of polymer S-groups: when they are computed, where
   they stand, what is kept from a file, and what the renderer does not yet draw
 

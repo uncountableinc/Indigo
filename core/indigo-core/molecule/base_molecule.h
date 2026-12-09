@@ -113,6 +113,12 @@ namespace indigo
 
     enum
     {
+        BOND_DISPLAY_NONE = 0,
+        BOND_DISPLAY_BOLD = 1,
+    };
+
+    enum
+    {
         BIOVIA_STEREO_NO = 0,
         BIOVIA_STEREO_UP = 1,
         BIOVIA_STEREO_DOUBLE_CISTRANS = 3,
@@ -702,6 +708,11 @@ namespace indigo
 
         int getBondDirection2(int center_idx, int nei_idx);
 
+        // A display applies only to a single, double, triple or aromatic bond without stereo:
+        // on any other bond the stored value reads as BOND_DISPLAY_NONE.
+        int getBondDisplay(int idx) const;
+        void setBondDisplay(int idx, int display);
+
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping);
 
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping);
@@ -866,6 +877,7 @@ namespace indigo
         Array<int> _sl_bonds;
 
         Array<int> _bond_directions;
+        std::map<int, int> _bond_displays;
         std::map<int, KetObjectAnnotation> _bond_annotations;
         std::map<int, KetObjectAnnotation> _atom_annotations;
 
