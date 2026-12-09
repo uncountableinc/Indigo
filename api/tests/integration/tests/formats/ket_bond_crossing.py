@@ -37,8 +37,7 @@ def crossing_bonds(obj):
             if crossing is not None:
                 atoms = bond["atoms"]
                 result.append(
-                    "%s:%d-%d(%s)"
-                    % (name, atoms[0], atoms[1], crossing)
+                    "%s:%d-%d(%s)" % (name, atoms[0], atoms[1], crossing)
                 )
     return ", ".join(result) or "none"
 
@@ -117,7 +116,4 @@ for error_name, value in [("unknown", "sideways"), ("non_string", 1)]:
         indigo.loadMolecule(json.dumps(crossing))
         print("bond_crossing_%s: no error" % error_name)
     except IndigoException as e:
-        print(
-            "bond_crossing_%s: %s"
-            % (error_name, getIndigoExceptionText(e))
-        )
+        print("bond_crossing_%s: %s" % (error_name, getIndigoExceptionText(e)))
