@@ -79,7 +79,9 @@ for name, load in [
     ("crossing_any.ket", indigo.loadQueryMoleculeFromFile),
     ("crossing_v2000.mol", indigo.loadMoleculeFromFile),
     ("crossing_v3000.mol", indigo.loadMoleculeFromFile),
+    ("crossing.cdxml", indigo.loadMoleculeFromFile),
     ("metallocene_v3000.mol", indigo.loadMoleculeFromFile),
+    ("metallocene.cdxml", indigo.loadMoleculeFromFile),
 ]:
     path = joinPathPy("molecules/crossing_bonds/" + name, __file__)
     mol = load(path)
