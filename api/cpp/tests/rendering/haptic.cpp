@@ -177,7 +177,9 @@ namespace
 
 // The whole point of the feature: two lines appear that would not be there without
 // the haptic bonds. Comparing against the same structure without them keeps the
-// assertion independent of how many strokes a label happens to take.
+// assertion independent of how many strokes a label happens to take. The upper ring
+// sits above the iron, so its edge that faces the iron is in front of the line to
+// that ring: a crossing gap cuts the line in two, and the two lines take three strokes.
 TEST(RenderingHaptic, GroupToAtomBondsAreDrawn)
 {
     auto session = IndigoSession::create();
@@ -186,7 +188,7 @@ TEST(RenderingHaptic, GroupToAtomBondsAreDrawn)
     const size_t with_bonds = countPaths(renderer.svg(session->loadMolecule(ferrocene(true))));
     const size_t without_bonds = countPaths(renderer.svg(session->loadMolecule(ferrocene(false))));
 
-    EXPECT_EQ(without_bonds + 2, with_bonds);
+    EXPECT_EQ(without_bonds + 3, with_bonds);
 }
 
 // An atom-to-atom haptic bond is not an edge either, so the ordinary pipeline does
