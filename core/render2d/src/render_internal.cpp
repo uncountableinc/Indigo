@@ -267,6 +267,8 @@ void MoleculeRenderInternal::render()
 
     _setBondCenter();
 
+    _findBondCrossings();
+
     _renderBonds();
 
     _renderHapticBonds();

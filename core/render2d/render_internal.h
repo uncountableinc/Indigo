@@ -116,6 +116,10 @@ namespace indigo
         void _setHighlightOpt();
         void _resetHighlightOpt();
         void _renderBonds();
+        void _findBondCrossings();
+        float _crossingHalfWidth(const BondDescr& bd) const;
+        bool _drawsCrossingGap(const BondDescr& bd) const;
+        void _drawBondLine(const BondDescr& bd, const Vec2f& a, const Vec2f& b);
         void _renderHapticBonds();
         // The atom itself, or the centre of the group acting as one endpoint.
         // False when the endpoint has no atoms left to draw from.

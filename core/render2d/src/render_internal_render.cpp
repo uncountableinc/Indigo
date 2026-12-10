@@ -203,6 +203,32 @@ void MoleculeRenderInternal::_renderBonds()
         _drawBond(i);
 }
 
+void MoleculeRenderInternal::_findBondCrossings()
+{
+    std::vector<CrossingSegment> segments;
+    float totalLength = 0;
+    for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
+    {
+        const BondDescr& bd = _bd(i);
+        CrossingSegment& segment = segments.emplace_back();
+        segment.begin = bd.vb;
+        segment.end = bd.ve;
+        segment.beginAtom = bd.beg;
+        segment.endAtom = bd.end;
+        const int crossing = _mol->getBondCrossing(i);
+        segment.rank = crossing == BOND_CROSSING_FRONT ? 1 : (crossing == BOND_CROSSING_BACK ? -1 : 0);
+        segment.halfWidth = _crossingHalfWidth(bd);
+        segment.cut = _drawsCrossingGap(bd);
+        totalLength += bd.length;
+    }
+
+    const float bondLength = segments.empty() ? 1.0f : totalLength / segments.size();
+    std::vector<std::vector<CrossingGap>> gaps = findCrossingGaps(segments, bondLength);
+    size_t k = 0;
+    for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
+        _bd(i).crossingGaps.swap(gaps[k++]);
+}
+
 bool MoleculeRenderInternal::_hapticEndpointPos(const HapticBond::Endpoint& endpoint, Vec2f& pos, int& label_atom)
 {
     label_atom = -1;
