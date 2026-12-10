@@ -626,6 +626,13 @@ void MoleculeRenderInternal::_initBondData()
 
 void MoleculeRenderInternal::_initBoldStereoBonds()
 {
+    for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
+    {
+        BondDescr& d = _bd(i);
+        if (_mol->getBondDisplay(i) == BOND_DISPLAY_BOLD)
+            d.stereodir = BOND_STEREO_BOLD;
+    }
+
     if (!_opt.boldBondDetection)
         return;
     for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
