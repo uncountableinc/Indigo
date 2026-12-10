@@ -119,6 +119,13 @@ namespace indigo
 
     enum
     {
+        BOND_CROSSING_NONE = 0,
+        BOND_CROSSING_FRONT = 1,
+        BOND_CROSSING_BACK = 2,
+    };
+
+    enum
+    {
         BIOVIA_STEREO_NO = 0,
         BIOVIA_STEREO_UP = 1,
         BIOVIA_STEREO_DOUBLE_CISTRANS = 3,
@@ -714,6 +721,10 @@ namespace indigo
         bool hasBondDisplay() const;
         void setBondDisplay(int idx, int display);
 
+        int getBondCrossing(int idx) const;
+        bool hasBondCrossing() const;
+        void setBondCrossing(int idx, int crossing);
+
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping);
 
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping);
@@ -879,6 +890,7 @@ namespace indigo
 
         Array<int> _bond_directions;
         std::map<int, int> _bond_displays;
+        std::map<int, int> _bond_crossings;
         std::map<int, KetObjectAnnotation> _bond_annotations;
         std::map<int, KetObjectAnnotation> _atom_annotations;
 
