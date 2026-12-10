@@ -15,6 +15,7 @@ indigo = Indigo()
 renderer = IndigoRenderer(indigo)
 indigo.setOption("render-output-format", "svg")
 indigo.setOption("render-label-mode", "hetero")
+indigo.setOption("ignore-stereochemistry-errors", True)
 
 # cairo writes each stroked line as one path of a move and a line, in the
 # coordinates the renderer drew it in: y down the page, mean bond length 1.
@@ -74,9 +75,15 @@ def gaps(line, pieces):
     return holes
 
 
-for name in ["crossing_values.ket", "metallocene.ket"]:
+# An any bond needs a query molecule.
+for name, load in [
+    ("crossing_values.ket", indigo.loadMoleculeFromFile),
+    ("metallocene.ket", indigo.loadMoleculeFromFile),
+    ("crossing.ket", indigo.loadMoleculeFromFile),
+    ("crossing_any.ket", indigo.loadQueryMoleculeFromFile),
+]:
     path = joinPathPy("molecules/crossing_bonds/" + name, __file__)
-    mol = indigo.loadMoleculeFromFile(path)
+    mol = load(path)
     svg = "".join(chr(b & 0xFF) for b in renderer.renderToBuffer(mol))
     pieces = [
         ((float(m[0]), float(m[1])), (float(m[2]), float(m[3])))

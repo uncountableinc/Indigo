@@ -455,7 +455,7 @@ void MoleculeRenderInternal::_bondSingle(BondDescr& bd, const BondEnd& be1, cons
 void MoleculeRenderInternal::_bondAny(BondDescr& bd, const BondEnd& be1, const BondEnd& be2)
 {
     _cw.setDash(_settings.bondDashAny, Vec2f::dist(be1.p, be2.p));
-    _cw.drawLine(be1.p, be2.p);
+    _drawBondLine(bd, be1.p, be2.p);
     _cw.resetDash();
     bd.extP = bd.extN = _settings.bondLineWidth / 2;
 }
@@ -591,13 +591,13 @@ void MoleculeRenderInternal::_bondDouble(BondDescr& bd, const BondEnd& be1, cons
     }
     else if (bd.cistrans)
     {
-        _cw.drawLine(coord[0], coord[3]);
-        _cw.drawLine(coord[2], coord[1]);
+        _drawBondLine(bd, coord[0], coord[3]);
+        _drawBondLine(bd, coord[2], coord[1]);
     }
     else
     {
-        _cw.drawLine(coord[0], coord[1]);
-        _cw.drawLine(coord[2], coord[3]);
+        _drawBondLine(bd, coord[0], coord[1]);
+        _drawBondLine(bd, coord[2], coord[3]);
     }
 
     _drawStereoCareBox(bd, be1, be2);
@@ -668,7 +668,7 @@ void MoleculeRenderInternal::_bondAromatic(BondDescr& bd, const BondEnd& be1, co
     if (bd.aromRing)
     {
         // bond is in a ring, draw only a single line
-        _cw.drawLine(be1.p, be2.p);
+        _drawBondLine(bd, be1.p, be2.p);
         bd.extP = bd.extN = _settings.bondLineWidth / 2;
     }
     else
@@ -676,9 +676,9 @@ void MoleculeRenderInternal::_bondAromatic(BondDescr& bd, const BondEnd& be1, co
         Vec2f coord[4];
         _prepareDoubleBondCoords(coord, bd, be1, be2, false);
 
-        _cw.drawLine(coord[0], coord[1]);
+        _drawBondLine(bd, coord[0], coord[1]);
         _cw.setDash(_settings.bondDashAromatic);
-        _cw.drawLine(coord[2], coord[3]);
+        _drawBondLine(bd, coord[2], coord[3]);
         _cw.resetDash();
     }
 }
@@ -694,9 +694,9 @@ void MoleculeRenderInternal::_bondTriple(BondDescr& bd, const BondEnd& be1, cons
     vl1.sub(ns);
     vl2.sub(ns);
 
-    _cw.drawLine(be1.p, be2.p);
-    _cw.drawLine(vr1, vr2);
-    _cw.drawLine(vl1, vl2);
+    _drawBondLine(bd, be1.p, be2.p);
+    _drawBondLine(bd, vr1, vr2);
+    _drawBondLine(bd, vl1, vl2);
 
     bd.extP = bd.extN = _settings.bondSpace * 2 + _settings.bondLineWidth / 2;
 }
@@ -732,7 +732,21 @@ float MoleculeRenderInternal::_crossingHalfWidth(const BondDescr& bd) const
 
 bool MoleculeRenderInternal::_drawsCrossingGap(const BondDescr& bd) const
 {
-    return bd.type == BOND_SINGLE && bd.stereodir == 0;
+    if (bd.stereodir != 0)
+        return false;
+    switch (bd.type)
+    {
+    case BOND_SINGLE:
+    case BOND_DOUBLE:
+    case BOND_TRIPLE:
+    case BOND_AROMATIC:
+        return true;
+    case _BOND_HYDROGEN:
+    case _BOND_COORDINATION:
+        return false;
+    default:
+        return bd.queryType == _BOND_ANY;
+    }
 }
 
 void MoleculeRenderInternal::_drawBondLine(const BondDescr& bd, const Vec2f& a, const Vec2f& b)
