@@ -1008,6 +1008,9 @@ void MoleculeCdxmlSaver::addBondToFragment(BaseMolecule& mol, tinyxml2::XMLEleme
         bond->SetAttribute("Display", kCDXProp_Bond_DisplayIdToStr.at(kCDXBondDisplay_Wavy).c_str());
     }
 
+    if (mol.getBondDisplay(bond_idx) == BOND_DISPLAY_BOLD && mol.getBondTopology(bond_idx) == TOPOLOGY_RING)
+        bond->SetAttribute("Display", kCDXProp_Bond_DisplayIdToStr.at(kCDXBondDisplay_Bold).c_str());
+
     if (mol.reaction_bond_reacting_center[bond_idx] != RC_UNMARKED)
     {
         auto it = reaction_center_to_bond_rxn_participation.find(mol.reaction_bond_reacting_center[bond_idx]);

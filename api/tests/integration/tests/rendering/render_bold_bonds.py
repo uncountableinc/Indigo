@@ -37,6 +37,16 @@ for v in ["unset", "true", "false"]:
     renderer.renderToFile(m, joinPathPy("out/bold-bonds-%s.png" % v, __file__))
     print(checkImageSimilarity("bold-bonds-%s.png" % v))
 
+explicit = indigo.loadMoleculeFromFile(
+    joinPathPy("molecules/explicit-bold-bonds.ket", __file__)
+)
+for v in ["true", "false"]:
+    indigo.setOption("render-bold-bond-detection", v)
+    renderer.renderToFile(
+        explicit, joinPathPy("out/explicit-bold-bonds-%s.png" % v, __file__)
+    )
+    print(checkImageSimilarity("explicit-bold-bonds-%s.png" % v, shared=True))
+
 if isIronPython():
     renderer.Dispose()
     indigo.Dispose()

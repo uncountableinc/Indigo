@@ -46,6 +46,9 @@ namespace indigo
         // A haptic line: the members of its group, and which end is the group centre.
         std::vector<int> groupAtoms;
         bool groupAtEnd = true;
+        // The length that the atom label at each end hides.
+        float hiddenBegin = 0;
+        float hiddenEnd = 0;
     };
 
     // A stretch of a segment that is not drawn, as distances along it from its begin point.
@@ -57,6 +60,7 @@ namespace indigo
 
     // Finds each pair of segments that cross at an interior point of both and share no atom, and
     // decides which one is in front: the higher rank, then the haptic rule, then the later segment.
+    // A gap leaves a piece of the visible segment on each side, unless the front line covers it.
     // The segments come in KET order. Returns, for each segment, the sorted gaps it draws behind.
     std::vector<std::vector<CrossingGap>> findCrossingGaps(const std::vector<CrossingSegment>& segments, float bondLength);
 
