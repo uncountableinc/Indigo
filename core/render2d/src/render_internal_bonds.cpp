@@ -664,6 +664,11 @@ void MoleculeRenderInternal::_bondSingleOrDouble(BondDescr& bd, const BondEnd& b
 
 void MoleculeRenderInternal::_bondAromatic(BondDescr& bd, const BondEnd& be1, const BondEnd& be2)
 {
+    if (bd.stereodir == BOND_STEREO_BOLD)
+    {
+        _bondBoldStereo(bd, be1, be2);
+        return;
+    }
 
     if (bd.aromRing)
     {

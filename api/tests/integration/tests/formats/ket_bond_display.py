@@ -32,6 +32,8 @@ def bold_bonds(obj):
     ket = json.loads(obj.json())
     result = []
     for node in ket["root"]["nodes"]:
+        if "$ref" not in node:
+            continue
         name = node["$ref"]
         for bond in ket[name].get("bonds", []):
             if bond.get("display") == "bold":
@@ -48,6 +50,25 @@ print("*** KET bond display ***")
 mol = load("bond_display_bold")
 compare_diff(ref_path, "bond_display_bold.ket", mol.json())
 print("loaded: " + bold_bonds(mol))
+
+external = indigo.loadMoleculeFromFile(
+    os.path.join(root, "cdxml2", "960_bug_superatom.cdxml")
+)
+print("CDXML imported: " + bold_bonds(external))
+
+cdxml = mol.cdxml()
+compare_diff(ref_path, "bond_display_bold.cdxml", cdxml)
+print("CDXML roundtrip: " + bold_bonds(indigo.loadMolecule(cdxml)))
+
+non_ring_cdxml = indigo.loadMolecule(load("bond_display_bold_chain").cdxml())
+print(
+    "non-ring CDXML roundtrip: %s, stereo: %d"
+    % (bold_bonds(non_ring_cdxml), non_ring_cdxml.getBond(0).bondStereo())
+)
+
+cdx = mol.b64cdx()
+compare_diff(ref_path, "bond_display_bold.b64cdx", cdx)
+print("CDX roundtrip: " + bold_bonds(indigo.loadMolecule(cdx)))
 
 plain = load("bond_display_plain")
 print("plain output has a display key: %s" % ('"display"' in plain.json()))

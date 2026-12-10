@@ -15,6 +15,19 @@ bond 8-9: gap 0.23 from 0.38
 bond 16-17: gap 0.37 from 0.32
 *** crossing_any.ket ***
 bond 0-1: gap 0.23 from 0.38
+*** crossing_labelled.ket ***
+bond 0-1: gap 0.24 from 0.37
+bond 0-1: pieces 0.15 0.15
+bond 2-3: pieces 1.00
+bond 4-5: gap 0.24 from 0.37
+bond 4-5: pieces 0.15 0.15
+bond 6-7: pieces 1.00
+bond 8-9: gap 0.25 from 0.37
+bond 8-9: pieces 0.15 0.15
+bond 10-11: pieces 1.00
+bond 12-13: gap 0.25 from 0.37
+bond 12-13: pieces 0.15 0.15
+bond 14-15: pieces 1.00
 *** crossing_v2000.mol ***
 bond 0-1: gap 0.23 from 0.38
 bond 4-5: gap 0.57 from 0.22

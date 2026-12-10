@@ -1044,8 +1044,10 @@ int MoleculeCdxmlLoader::_addBond(Molecule& mol, const CdxmlBond& bond, int begi
                                     : _pqmol->addBond(begin, end, QueryMolecule::createQueryMoleculeBond(order, bond.topology, direction));
     if (order == BOND_DOUBLE && direction == BOND_EITHER)
         mol.cis_trans.ignore(bond_idx);
-    else if (direction > 0 && order == BOND_SINGLE)
+    else if (direction > 0 && order == BOND_SINGLE && bond.display != kCDXBondDisplay_Bold)
         mol.setBondDirection(bond_idx, direction);
+    if (_pmol != nullptr && bond.display == kCDXBondDisplay_Bold && order >= BOND_SINGLE && order <= BOND_AROMATIC)
+        mol.setBondDisplay(bond_idx, BOND_DISPLAY_BOLD);
     if (bond.reaction_center > 0)
         mol.reaction_bond_reacting_center[bond_idx] = bond.reaction_center;
 
@@ -1236,6 +1238,25 @@ void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector
             {
                 throw Error("orphaned node!!!");
             }
+        }
+    }
+
+    if (_pmol != nullptr)
+    {
+        for (int bond_idx = mol.edgeBegin(); bond_idx != mol.edgeEnd(); bond_idx = mol.edgeNext(bond_idx))
+        {
+            if (mol.getBondDisplay(bond_idx) != BOND_DISPLAY_BOLD)
+                continue;
+
+            if (mol.getBondTopology(bond_idx) == TOPOLOGY_RING)
+            {
+                mol.setBondDirection(bond_idx, BOND_DIRECTION_MONO);
+                continue;
+            }
+
+            mol.setBondDisplay(bond_idx, BOND_DISPLAY_NONE);
+            if (mol.getBondOrder(bond_idx) == BOND_SINGLE)
+                mol.setBondDirection(bond_idx, BOND_UP);
         }
     }
 }
