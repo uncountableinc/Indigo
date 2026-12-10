@@ -235,6 +235,7 @@ void BondDescr::clear()
     isShort = false;
     length = 0;
     norm = dir = vb = ve = center = {0, 0};
+    crossingGaps.clear();
 }
 
 int BondDescr::getBondEnd(int aid) const

@@ -377,7 +377,7 @@ void MoleculeRenderInternal::_bondSingle(BondDescr& bd, const BondEnd& be1, cons
     float lw = _cw.currentLineWidth();
     if (bd.stereodir == 0)
     {
-        _cw.drawLine(be1.p, be2.p);
+        _drawBondLine(bd, be1.p, be2.p);
         bd.extP = bd.extN = lw / 2;
         return;
     }
@@ -704,6 +704,45 @@ void MoleculeRenderInternal::_bondTriple(BondDescr& bd, const BondEnd& be1, cons
     _cw.drawLine(vl1, vl2);
 
     bd.extP = bd.extN = _settings.bondSpace * 2 + _settings.bondLineWidth / 2;
+}
+
+float MoleculeRenderInternal::_crossingHalfWidth(const BondDescr& bd) const
+{
+    const float line = _settings.bondLineWidth / 2;
+    float half = line;
+    switch (bd.type)
+    {
+    case BOND_SINGLE:
+    case _BOND_HYDROGEN:
+    case _BOND_COORDINATION:
+        break;
+    case BOND_DOUBLE:
+        half = _settings.bondSpace + line;
+        break;
+    case BOND_TRIPLE:
+        half = 2 * _settings.bondSpace + line;
+        break;
+    case BOND_AROMATIC:
+        if (!bd.aromRing)
+            half = _settings.bondSpace + line;
+        break;
+    default:
+        if (bd.queryType != _BOND_ANY)
+            half = _settings.bondSpace + line;
+    }
+    if (bd.stereodir != 0)
+        half = std::max(half, _settings.stereoBondSpace);
+    return half;
+}
+
+bool MoleculeRenderInternal::_drawsCrossingGap(const BondDescr& bd) const
+{
+    return bd.type == BOND_SINGLE && bd.stereodir == 0;
+}
+
+void MoleculeRenderInternal::_drawBondLine(const BondDescr& bd, const Vec2f& a, const Vec2f& b)
+{
+    drawLineWithGaps(bd.crossingGaps, bd.vb, bd.dir, a, b, [this](const Vec2f& p, const Vec2f& q) { _cw.drawLine(p, q); });
 }
 
 void MoleculeRenderInternal::_precalcScale()

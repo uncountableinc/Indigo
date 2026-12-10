@@ -21,6 +21,7 @@
 
 #include "math/algebra.h"
 
+#include <cmath>
 #include <vector>
 
 namespace indigo
@@ -58,6 +59,39 @@ namespace indigo
     // decides which one is in front: the higher rank, then the haptic rule, then the later segment.
     // The segments come in KET order. Returns, for each segment, the sorted gaps it draws behind.
     std::vector<std::vector<CrossingGap>> findCrossingGaps(const std::vector<CrossingSegment>& segments, float bondLength);
+
+    // Draws the line from a to b without the parts that fall into a gap. The gaps are distances along
+    // the axis that starts at axisBegin and runs along the unit vector axisDir.
+    template <typename DrawLine>
+    void drawLineWithGaps(const std::vector<CrossingGap>& gaps, const Vec2f& axisBegin, const Vec2f& axisDir, const Vec2f& a, const Vec2f& b, DrawLine drawLine)
+    {
+        const float sa = Vec2f::dot(a - axisBegin, axisDir);
+        const float sb = Vec2f::dot(b - axisBegin, axisDir);
+        if (gaps.empty() || std::abs(sb - sa) < 1e-6f)
+        {
+            drawLine(a, b);
+            return;
+        }
+
+        const bool forward = sa < sb;
+        const Vec2f& first = forward ? a : b;
+        const Vec2f& last = forward ? b : a;
+        const float s0 = forward ? sa : sb;
+        const float s1 = forward ? sb : sa;
+        auto at = [&](float s) { return first + (last - first) * ((s - s0) / (s1 - s0)); };
+
+        float start = s0;
+        for (const CrossingGap& gap : gaps)
+        {
+            if (gap.to <= start || gap.from >= s1)
+                continue;
+            if (gap.from > start)
+                drawLine(at(start), at(gap.from));
+            start = gap.to;
+        }
+        if (start < s1)
+            drawLine(at(start), last);
+    }
 
 }
 

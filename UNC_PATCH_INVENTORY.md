@@ -50,6 +50,7 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | KET empty S-group atoms tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.EmptySGroupAtomsAreAccepted` |
 | electron mass of net charge (MAT-112884) | 1 | n/a | `calc/mass_and_gross_fmla`, `service test_calculate_charged_components_mol` |
 | KET bond display (bold) | 5 | n/a | `formats/ket_bond_display` |
+| Bond crossing gaps (render2d) | 8 | n/a | `rendering/crossing_bonds` |
 
 ### File ownership
 
@@ -72,6 +73,8 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 - `reaction_auto_loader.cpp` — CDX header at input start
 - `utils/indigo-service/backend/service/v2/indigo_api.py` — SDF reaction export
 - `molecule_mass.cpp` — electron mass of net charge
+- `render_bond_crossings.h` / `.cpp`, `render_common.h` / `.cpp`, `render_internal.h` / `.cpp`,
+  `render_internal_bonds.cpp`, `render_internal_render.cpp` — bond crossing gaps
 
 ## KET bond display
 
