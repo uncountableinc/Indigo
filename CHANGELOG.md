@@ -1,3 +1,12 @@
+# Indigo 1.50.0-rc.2-unc40
+Released 2026-12-10
+
+## Bugfixes and improvements
+* Uncountable fork: load and save the optional KET bond `crossing` value (`front` or `back`).
+* Uncountable fork: draw a gap in the back bond where two bonds cross.
+* Uncountable fork: render explicit bold bond display with bold geometry.
+
+
 # Indigo 1.50.0-rc.2-unc39
 Released 2026-12-07
 
