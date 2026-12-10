@@ -84,6 +84,8 @@ def gaps(line, pieces):
     ]
 
 
+PIECE_FIXTURES = ("crossing_labelled.ket", "crossing_near_atom.ket")
+
 # An any bond needs a query molecule.
 for name, load in [
     ("crossing_values.ket", indigo.loadMoleculeFromFile),
@@ -91,6 +93,7 @@ for name, load in [
     ("crossing.ket", indigo.loadMoleculeFromFile),
     ("crossing_any.ket", indigo.loadQueryMoleculeFromFile),
     ("crossing_labelled.ket", indigo.loadMoleculeFromFile),
+    ("crossing_near_atom.ket", indigo.loadMoleculeFromFile),
 ]:
     path = joinPathPy("molecules/crossing_bonds/" + name, __file__)
     mol = load(path)
@@ -105,8 +108,8 @@ for name, load in [
     for line in drawn_lines(mol, ket):
         for start, length in gaps(line, pieces):
             print("%s: gap %.2f from %.2f" % (line[0], length, start))
-        # Labels hide the ends of these bonds, so print the drawn pieces too.
-        if name == "crossing_labelled.ket":
+        # These bonds end at a label or just past the gap, so print the drawn pieces too.
+        if name in PIECE_FIXTURES:
             drawn = stretches(line, pieces)[1]
             print(
                 "%s: pieces %s"

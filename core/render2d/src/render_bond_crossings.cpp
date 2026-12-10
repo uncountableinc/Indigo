@@ -89,12 +89,18 @@ namespace
     {
         const float length = Vec2f::dist(back.begin, back.end);
         const float at = t * length;
-        const float cover = front.halfWidth / sine;
+        const float footprint = front.halfWidth / sine;
         const float clearance = front.halfWidth + GAP_CLEARANCE * bondLength;
-        const float half = std::min(clearance / sine, GAP_MAX_HALF_LENGTH * bondLength);
+        const float half = std::max(footprint, std::min(clearance / sine, GAP_MAX_HALF_LENGTH * bondLength));
         const float piece = GAP_MIN_PIECE_LENGTH * bondLength;
-        const float from = std::max(at - half, std::min(back.hiddenBegin + piece, at - cover));
-        const float to = std::min(at + half, std::max(length - back.hiddenEnd - piece, at + cover));
+        const float spareBegin = at - back.hiddenBegin - piece;
+        const float spareEnd = length - back.hiddenEnd - at - piece;
+        const float needed = std::max(spareBegin, spareEnd) >= half ? half : footprint;
+        const bool vanishes = std::max(spareBegin, spareEnd) < needed;
+        const bool keepsBegin = vanishes || spareBegin >= needed;
+        const bool keepsEnd = vanishes || spareEnd >= needed;
+        const float from = keepsBegin ? at - std::clamp(spareBegin, footprint, half) : 0.0f;
+        const float to = keepsEnd ? at + std::clamp(spareEnd, footprint, half) : length;
         gaps.push_back({std::max(0.0f, from), std::min(length, to)});
     }
 
