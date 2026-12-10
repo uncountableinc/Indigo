@@ -426,6 +426,10 @@
               llvmPackages_21.libcxxClang
               lldb_21
               cmake
+              ninja
+              pkg-config
+              freetype
+              fontconfig
             ];
           };
         }
