@@ -205,6 +205,7 @@ void MoleculeRenderInternal::_renderBonds()
 
 void MoleculeRenderInternal::_findBondCrossings()
 {
+    // KET order: the bonds, then the haptic lines.
     std::vector<CrossingSegment> segments;
     float totalLength = 0;
     for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
@@ -221,12 +222,40 @@ void MoleculeRenderInternal::_findBondCrossings()
         segment.cut = _drawsCrossingGap(bd);
         totalLength += bd.length;
     }
+    const size_t bondCount = segments.size();
 
-    const float bondLength = segments.empty() ? 1.0f : totalLength / segments.size();
+    const MoleculeHapticBonds& haptic = _mol->haptic_bonds;
+    std::vector<int> hapticOfSegment;
+    for (int i = haptic.begin(); i != haptic.end(); i = haptic.next(i))
+    {
+        const HapticBond& bond = haptic.at(i);
+        Vec2f begin, end;
+        int begin_label = -1, end_label = -1;
+        if (bond.type() != _BOND_HAPTIC || !_hapticEndpointPos(bond.begin(), begin, begin_label) || !_hapticEndpointPos(bond.end(), end, end_label))
+            continue;
+
+        CrossingSegment& segment = segments.emplace_back();
+        segment.begin = begin;
+        segment.end = end;
+        segment.beginAtom = bond.begin().isGroup() ? -1 : bond.begin().index();
+        segment.endAtom = bond.end().isGroup() ? -1 : bond.end().index();
+        segment.halfWidth = _settings.bondLineWidth / 2;
+        segment.groupAtEnd = bond.end().isGroup();
+        const HapticBond::Endpoint& group = segment.groupAtEnd ? bond.end() : bond.begin();
+        if (group.isGroup())
+            segment.groupAtoms = _mol->attachment_groups.group(group.index()).atoms();
+        hapticOfSegment.push_back(i);
+    }
+
+    const float bondLength = bondCount > 0 ? totalLength / bondCount : 1.0f;
     std::vector<std::vector<CrossingGap>> gaps = findCrossingGaps(segments, bondLength);
+
     size_t k = 0;
     for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
         _bd(i).crossingGaps.swap(gaps[k++]);
+    _hapticCrossingGaps.assign(std::max(haptic.end(), 0), {});
+    for (int hapticIdx : hapticOfSegment)
+        _hapticCrossingGaps[hapticIdx].swap(gaps[k++]);
 }
 
 bool MoleculeRenderInternal::_hapticEndpointPos(const HapticBond::Endpoint& endpoint, Vec2f& pos, int& label_atom)
@@ -310,9 +339,14 @@ void MoleculeRenderInternal::_renderHapticBonds()
         if (Vec2f::dist(begin, end) < EPSILON)
             continue;
 
+        Vec2f axis;
+        axis.diff(end, begin);
+        axis.normalize();
+        const Vec2f axisBegin = begin;
+
         _clipHapticEndToLabel(begin_label, begin, end);
         _clipHapticEndToLabel(end_label, end, begin);
-        _cw.drawLine(begin, end);
+        drawLineWithGaps(_hapticCrossingGaps[i], axisBegin, axis, begin, end, [this](const Vec2f& a, const Vec2f& b) { _cw.drawLine(a, b); });
     }
 }
 
