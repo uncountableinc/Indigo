@@ -1,4 +1,3 @@
-import json
 import math
 import os
 import re
@@ -22,7 +21,7 @@ indigo.setOption("ignore-stereochemistry-errors", True)
 LINE = re.compile(r'd="M (\S+) (\S+) L (\S+) (\S+) "')
 
 
-def drawn_lines(mol, ket):
+def drawn_lines(mol):
     # Each bond in KET order, then each haptic line, from end to end.
     xyz = dict((a.index(), a.xyz()) for a in mol.iterateAtoms())
     bonds = [
@@ -40,15 +39,12 @@ def drawn_lines(mol, ket):
         for i, p in xyz.items()
     )
     lines = [("bond %d-%d" % (a, b), pos[a], pos[b]) for a, b in bonds]
-    groups = dict(
-        (g["id"], g["atoms"]) for g in ket["mol0"].get("attachmentGroups", [])
-    )
-    for link in ket["root"].get("connections", []):
-        metal = int(link["endpoint1"]["atomId"])
-        group = [
-            pos[i] for i in groups[link["endpoint2"]["attachmentGroupId"]]
-        ]
-        centre = tuple(sum(c) / len(group) for c in zip(*group))
+    for bond in mol.iterateHapticBonds():
+        ends = [bond.hapticBondBegin(), bond.hapticBondEnd()]
+        group = [e for e in ends if e.isAttachmentGroup()][0]
+        metal = [e for e in ends if not e.isAttachmentGroup()][0].index()
+        members = [pos[a.index()] for a in group.iterateAtoms()]
+        centre = tuple(sum(c) / len(members) for c in zip(*members))
         lines.append(("haptic %d" % metal, pos[metal], centre))
     return lines
 
@@ -81,6 +77,9 @@ for name, load in [
     ("metallocene.ket", indigo.loadMoleculeFromFile),
     ("crossing.ket", indigo.loadMoleculeFromFile),
     ("crossing_any.ket", indigo.loadQueryMoleculeFromFile),
+    ("crossing_v2000.mol", indigo.loadMoleculeFromFile),
+    ("crossing_v3000.mol", indigo.loadMoleculeFromFile),
+    ("metallocene_v3000.mol", indigo.loadMoleculeFromFile),
 ]:
     path = joinPathPy("molecules/crossing_bonds/" + name, __file__)
     mol = load(path)
@@ -90,9 +89,7 @@ for name, load in [
         for m in LINE.findall(svg)
     ]
     print("*** %s ***" % name)
-    with open(path) as f:
-        ket = json.load(f)
-    for line in drawn_lines(mol, ket):
+    for line in drawn_lines(mol):
         for start, length in gaps(line, pieces):
             print("%s: gap %.2f from %.2f" % (line[0], length, start))
 
