@@ -220,6 +220,8 @@ void MoleculeRenderInternal::_findBondCrossings()
         segment.rank = crossing == BOND_CROSSING_FRONT ? 1 : (crossing == BOND_CROSSING_BACK ? -1 : 0);
         segment.halfWidth = _crossingHalfWidth(bd);
         segment.cut = _drawsCrossingGap(bd);
+        segment.hiddenBegin = _be(bd.be1).offset;
+        segment.hiddenEnd = _be(bd.be2).offset;
         totalLength += bd.length;
     }
     const size_t bondCount = segments.size();
@@ -240,6 +242,11 @@ void MoleculeRenderInternal::_findBondCrossings()
         segment.beginAtom = bond.begin().isGroup() ? -1 : bond.begin().index();
         segment.endAtom = bond.end().isGroup() ? -1 : bond.end().index();
         segment.halfWidth = _settings.bondLineWidth / 2;
+        Vec2f visibleBegin = begin, visibleEnd = end;
+        _clipHapticEndToLabel(begin_label, visibleBegin, end);
+        _clipHapticEndToLabel(end_label, visibleEnd, begin);
+        segment.hiddenBegin = Vec2f::dist(begin, visibleBegin);
+        segment.hiddenEnd = Vec2f::dist(end, visibleEnd);
         segment.groupAtEnd = bond.end().isGroup();
         const HapticBond::Endpoint& group = segment.groupAtEnd ? bond.end() : bond.begin();
         if (group.isGroup())

@@ -53,26 +53,35 @@ def drawn_lines(mol, ket):
     return lines
 
 
-def gaps(line, pieces):
+def stretches(line, pieces):
     # The stretches of the line axis that its pieces cover, the parallel
-    # lines of a double or triple bond included, and the holes between them.
+    # lines of a double or triple bond included, merged where they overlap.
     _, (ax, ay), (bx, by) = line
     length = math.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / length, (by - ay) / length
-    stretches = []
+    covered = []
     for piece in pieces:
         s = [(x - ax) * ux + (y - ay) * uy for x, y in piece]
         d = [(x - ax) * uy - (y - ay) * ux for x, y in piece]
         on_axis = abs(d[0]) < 0.2 and abs(d[0] - d[1]) < 0.01
         if on_axis and -0.05 < min(s) and max(s) < length + 0.05:
-            stretches.append((min(s), max(s)))
-    holes = []
-    covered = None
-    for start, end in sorted(stretches):
-        if covered is not None and start > covered + 1e-3:
-            holes.append((covered / length, start - covered))
-        covered = end if covered is None else max(covered, end)
-    return holes
+            covered.append((min(s), max(s)))
+    merged = []
+    for start, end in sorted(covered):
+        if merged and start <= merged[-1][1] + 1e-3:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return length, merged
+
+
+def gaps(line, pieces):
+    # The holes between the stretches that the line draws.
+    length, merged = stretches(line, pieces)
+    return [
+        (before[1] / length, after[0] - before[1])
+        for before, after in zip(merged, merged[1:])
+    ]
 
 
 # An any bond needs a query molecule.
@@ -81,6 +90,7 @@ for name, load in [
     ("metallocene.ket", indigo.loadMoleculeFromFile),
     ("crossing.ket", indigo.loadMoleculeFromFile),
     ("crossing_any.ket", indigo.loadQueryMoleculeFromFile),
+    ("crossing_labelled.ket", indigo.loadMoleculeFromFile),
 ]:
     path = joinPathPy("molecules/crossing_bonds/" + name, __file__)
     mol = load(path)
@@ -95,6 +105,13 @@ for name, load in [
     for line in drawn_lines(mol, ket):
         for start, length in gaps(line, pieces):
             print("%s: gap %.2f from %.2f" % (line[0], length, start))
+        # Labels hide the ends of these bonds, so print the drawn pieces too.
+        if name == "crossing_labelled.ket":
+            drawn = stretches(line, pieces)[1]
+            print(
+                "%s: pieces %s"
+                % (line[0], " ".join("%.2f" % (e - s) for s, e in drawn))
+            )
 
 if isIronPython():
     renderer.Dispose()
