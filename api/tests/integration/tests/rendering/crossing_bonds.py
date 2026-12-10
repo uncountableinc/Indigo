@@ -1,3 +1,4 @@
+import json
 import math
 import os
 import re
@@ -20,8 +21,8 @@ indigo.setOption("render-label-mode", "hetero")
 LINE = re.compile(r'd="M (\S+) (\S+) L (\S+) (\S+) "')
 
 
-def drawn_lines(mol):
-    # Each bond in KET order, from end to end.
+def drawn_lines(mol, ket):
+    # Each bond in KET order, then each haptic line, from end to end.
     xyz = dict((a.index(), a.xyz()) for a in mol.iterateAtoms())
     bonds = [
         (b.source().index(), b.destination().index())
@@ -37,7 +38,18 @@ def drawn_lines(mol):
         (i, ((p[0] - left) * scale, (top - p[1]) * scale))
         for i, p in xyz.items()
     )
-    return [("bond %d-%d" % (a, b), pos[a], pos[b]) for a, b in bonds]
+    lines = [("bond %d-%d" % (a, b), pos[a], pos[b]) for a, b in bonds]
+    groups = dict(
+        (g["id"], g["atoms"]) for g in ket["mol0"].get("attachmentGroups", [])
+    )
+    for link in ket["root"].get("connections", []):
+        metal = int(link["endpoint1"]["atomId"])
+        group = [
+            pos[i] for i in groups[link["endpoint2"]["attachmentGroupId"]]
+        ]
+        centre = tuple(sum(c) / len(group) for c in zip(*group))
+        lines.append(("haptic %d" % metal, pos[metal], centre))
+    return lines
 
 
 def gaps(line, pieces):
@@ -62,7 +74,7 @@ def gaps(line, pieces):
     return holes
 
 
-for name in ["crossing_values.ket"]:
+for name in ["crossing_values.ket", "metallocene.ket"]:
     path = joinPathPy("molecules/crossing_bonds/" + name, __file__)
     mol = indigo.loadMoleculeFromFile(path)
     svg = "".join(chr(b & 0xFF) for b in renderer.renderToBuffer(mol))
@@ -71,7 +83,9 @@ for name in ["crossing_values.ket"]:
         for m in LINE.findall(svg)
     ]
     print("*** %s ***" % name)
-    for line in drawn_lines(mol):
+    with open(path) as f:
+        ket = json.load(f)
+    for line in drawn_lines(mol, ket):
         for start, length in gaps(line, pieces):
             print("%s: gap %.2f from %.2f" % (line[0], length, start))
 

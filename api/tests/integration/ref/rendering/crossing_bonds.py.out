@@ -4,3 +4,7 @@ bond 6-7: gap 0.23 from 0.38
 bond 10-11: gap 0.23 from 0.38
 bond 12-13: gap 0.23 from 0.38
 bond 16-17: gap 0.23 from 0.38
+*** metallocene.ket ***
+bond 8-9: gap 0.23 from 0.42
+bond 12-13: gap 0.23 from 0.42
+haptic 0: gap 0.23 from 0.76

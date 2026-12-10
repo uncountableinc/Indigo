@@ -258,6 +258,8 @@ namespace indigo
         TL_CP_DECL(Array<int>, _atomMapping);
         TL_CP_DECL(Array<int>, _atomMappingInv);
         TL_CP_DECL(BaseMolecule::Mapping, _bondMappingInv);
+        // The gaps of each haptic line, by its index in haptic_bonds.
+        std::vector<std::vector<CrossingGap>> _hapticCrossingGaps;
     };
 
 } // namespace indigo
