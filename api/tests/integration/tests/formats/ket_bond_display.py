@@ -60,6 +60,12 @@ cdxml = mol.cdxml()
 compare_diff(ref_path, "bond_display_bold.cdxml", cdxml)
 print("CDXML roundtrip: " + bold_bonds(indigo.loadMolecule(cdxml)))
 
+non_ring_cdxml = indigo.loadMolecule(load("bond_display_bold_chain").cdxml())
+print(
+    "non-ring CDXML roundtrip: %s, stereo: %d"
+    % (bold_bonds(non_ring_cdxml), non_ring_cdxml.getBond(0).bondStereo())
+)
+
 cdx = mol.b64cdx()
 compare_diff(ref_path, "bond_display_bold.b64cdx", cdx)
 print("CDX roundtrip: " + bold_bonds(indigo.loadMolecule(cdx)))

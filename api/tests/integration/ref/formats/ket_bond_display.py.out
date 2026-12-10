@@ -4,6 +4,7 @@ loaded: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
 CDXML imported: none
 bond_display_bold.cdxml:SUCCEED
 CDXML roundtrip: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
+non-ring CDXML roundtrip: none, stereo: 0
 bond_display_bold.b64cdx:SUCCEED
 CDX roundtrip: mol0:3-4(type 2), mol0:4-5(type 1), mol0:5-0(type 2)
 plain output has a display key: False
