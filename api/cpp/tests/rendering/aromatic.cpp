@@ -41,6 +41,12 @@ namespace
         return points;
     }
 
+    float ellipseSupport(const RingMarkerGeometry& geometry, Vec2f normal)
+    {
+        normal.rotate(-geometry.rotation);
+        return sqrt(geometry.radiusX * geometry.radiusX * normal.x * normal.x + geometry.radiusY * geometry.radiusY * normal.y * normal.y);
+    }
+
 }
 
 TEST(RingMarkerGeometry, RegularRingUsesCircle)
@@ -84,4 +90,21 @@ TEST(RingMarkerGeometry, NonConvexRingKeepsCircle)
 {
     const std::vector<Vec2f> points = {{-2, 0}, {-1, 1}, {0, 0.25f}, {1, 1}, {2, 0}, {0, -1}};
     ASSERT_FALSE(fitRingMarkerGeometry(points).useEllipse);
+}
+
+TEST(RingMarkerGeometry, AsymmetricConvexRingKeepsEllipseInsideEveryEdge)
+{
+    const std::vector<Vec2f> points = {{-2.0f, -0.6f}, {-1.0f, 1.3f}, {0.6f, 1.0f}, {2.1f, 0.2f}, {1.0f, -1.2f}, {-1.4f, -1.0f}};
+    const auto geometry = fitRingMarkerGeometry(points);
+    ASSERT_TRUE(geometry.useEllipse);
+
+    for (size_t i = 0; i < points.size(); ++i)
+    {
+        const Vec2f& point = points[i];
+        const Vec2f& next = points[(i + 1) % points.size()];
+        Vec2f edge(next.x - point.x, next.y - point.y);
+        Vec2f normal(-edge.y / edge.length(), edge.x / edge.length());
+        float edgeDistance = std::fabs((point.x - geometry.center.x) * normal.x + (point.y - geometry.center.y) * normal.y);
+        ASSERT_LE(ellipseSupport(geometry, normal), 0.75f * edgeDistance + 1e-5f);
+    }
 }

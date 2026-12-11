@@ -106,7 +106,7 @@ RingMarkerGeometry indigo::fitRingMarkerGeometry(const std::vector<Vec2f>& point
 
     float majorAxisLength = sqrt(eigenvalueMax);
     float minorAxisLength = sqrt(eigenvalueMin);
-    float normalVariance = 0;
+    float minScale = -1;
     for (size_t i = 0; i < points.size(); ++i)
     {
         const Vec2f& point = points[i];
@@ -114,13 +114,17 @@ RingMarkerGeometry indigo::fitRingMarkerGeometry(const std::vector<Vec2f>& point
         Vec2f edge(next.x - point.x, next.y - point.y);
         float edgeLength = edge.length();
         Vec2f normal(-edge.y / edgeLength, edge.x / edgeLength);
-        normalVariance += (normal.x * normal.x * covarianceXX) + (2 * normal.x * normal.y * covarianceXY) + (normal.y * normal.y * covarianceYY);
+        float normalVariance = (normal.x * normal.x * covarianceXX) + (2 * normal.x * normal.y * covarianceXY) + (normal.y * normal.y * covarianceYY);
+        if (normalVariance <= 0)
+            return geometry;
+        float scale = std::fabs((point.x - geometry.center.x) * normal.x + (point.y - geometry.center.y) * normal.y) / sqrt(normalVariance);
+        if (minScale < 0 || scale < minScale)
+            minScale = scale;
     }
-    normalVariance /= static_cast<float>(points.size());
-    if (normalVariance <= 0)
+    if (minScale <= 0)
         return geometry;
 
-    float scale = RING_MARKER_SCALE * minEdgeDistance / sqrt(normalVariance);
+    float scale = RING_MARKER_SCALE * minScale;
     geometry.useEllipse = true;
     geometry.radiusX = scale * majorAxisLength;
     geometry.radiusY = scale * minorAxisLength;
