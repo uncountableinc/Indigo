@@ -8,3 +8,10 @@ bond 16-17: gap 0.23 from 0.38
 bond 8-9: gap 0.23 from 0.42
 bond 12-13: gap 0.23 from 0.42
 haptic 0: gap 0.23 from 0.76
+*** crossing.ket ***
+bond 0-1: gap 0.23 from 0.38
+bond 4-5: gap 0.57 from 0.22
+bond 8-9: gap 0.23 from 0.38
+bond 16-17: gap 0.37 from 0.32
+*** crossing_any.ket ***
+bond 0-1: gap 0.23 from 0.38

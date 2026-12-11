@@ -84,6 +84,15 @@ and bond flipping maintain, and the KET saver writes it back. The loader rejects
 bold on a bond with stereo or a type outside 1 to 4. Upstream has no bond display. Behaviour:
 [.memory-bank/features/bond-display.md](.memory-bank/features/bond-display.md).
 
+## Bond crossing gaps
+
+Where two drawn bond lines cross at an interior point of both and share no atom, the renderer leaves
+a gap in the back one, so the picture shows which bond is in front. Haptic lines take part. The
+front bond is the one with the higher KET `crossing` value, then the one the haptic rule picks, then
+the later one in KET order. The back bond is drawn in pieces rather than under a white halo, so the
+gap shows on any background. Upstream draws both lines whole. Behaviour:
+[.memory-bank/features/bond-crossings.md](.memory-bank/features/bond-crossings.md).
+
 ## Electron mass of the net charge
 
 `MoleculeMass::monoisotopicMass` subtracts the CODATA 2018 electron mass for each unit of net

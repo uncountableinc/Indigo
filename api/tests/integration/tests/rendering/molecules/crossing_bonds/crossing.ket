@@ -1,0 +1,60 @@
+{
+    "root": {
+        "nodes": [{"$ref": "mol0"}]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {"label": "C", "location": [3.0, 0.0, 0.0]},
+            {"label": "C", "location": [4.0, 0.0, 0.0]},
+            {"label": "C", "location": [3.5, -0.5, 0.0]},
+            {"label": "C", "location": [3.5, 0.5, 0.0]},
+            {"label": "C", "location": [6.0, 0.0, 0.0]},
+            {"label": "C", "location": [7.0, 0.0, 0.0]},
+            {"label": "C", "location": [6.5, -0.5, 0.0]},
+            {"label": "C", "location": [6.5, 0.5, 0.0]},
+            {"label": "C", "location": [9.0, 0.0, 0.0]},
+            {"label": "C", "location": [10.0, 0.0, 0.0]},
+            {"label": "C", "location": [9.5, -0.5, 0.0]},
+            {"label": "C", "location": [9.5, 0.5, 0.0]},
+            {"label": "C", "location": [12.0, 0.0, 0.0]},
+            {"label": "C", "location": [13.0, 0.0, 0.0]},
+            {"label": "C", "location": [12.5, -0.5, 0.0]},
+            {"label": "C", "location": [12.5, 0.5, 0.0]},
+            {"label": "C", "location": [15.0, 0.0, 0.0]},
+            {"label": "C", "location": [16.0, 0.0, 0.0]},
+            {"label": "C", "location": [15.5, -0.5, 0.0]},
+            {"label": "C", "location": [15.5, 0.5, 0.0]},
+            {"label": "C", "location": [18.0, 0.0, 0.0]},
+            {"label": "C", "location": [19.0, 0.0, 0.0]},
+            {"label": "C", "location": [18.5, 0.0, 0.0]},
+            {"label": "C", "location": [18.5, 1.0, 0.0]},
+            {"label": "C", "location": [21.0, 0.0, 0.0]},
+            {"label": "C", "location": [22.0, 0.0, 0.0]},
+            {"label": "C", "location": [21.0, 0.5, 0.0]},
+            {"label": "C", "location": [22.0, 0.5, 0.0]},
+            {"label": "C", "location": [21.0, -1.0, 0.0]},
+            {"label": "C", "location": [22.0, -1.0, 0.0]},
+            {"label": "C", "location": [21.5, -1.0, 0.0]},
+            {"label": "C", "location": [22.5, -1.0, 0.0]}
+        ],
+        "bonds": [
+            {"type": 2, "atoms": [0, 1]},
+            {"type": 1, "atoms": [2, 3]},
+            {"type": 1, "atoms": [4, 5]},
+            {"type": 3, "atoms": [6, 7]},
+            {"type": 4, "atoms": [8, 9]},
+            {"type": 1, "atoms": [10, 11]},
+            {"type": 1, "atoms": [12, 13], "stereo": 1},
+            {"type": 1, "atoms": [14, 15]},
+            {"type": 1, "atoms": [16, 17]},
+            {"type": 1, "atoms": [18, 19], "stereo": 1},
+            {"type": 1, "atoms": [20, 21]},
+            {"type": 1, "atoms": [22, 23]},
+            {"type": 1, "atoms": [24, 25]},
+            {"type": 1, "atoms": [26, 27]},
+            {"type": 1, "atoms": [28, 29]},
+            {"type": 1, "atoms": [30, 31]}
+        ]
+    }
+}
