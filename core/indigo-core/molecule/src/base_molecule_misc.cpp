@@ -381,35 +381,6 @@ void BaseMolecule::setBondDirection(int idx, int dir)
     _bond_directions[idx] = dir;
 }
 
-int BaseMolecule::getBondDisplay(int idx) const
-{
-    auto display = _bond_displays.find(idx);
-    if (display == _bond_displays.end())
-        return BOND_DISPLAY_NONE;
-    if (getBondDirection(idx) != BOND_DIRECTION_MONO || cis_trans.isIgnored(idx))
-        return BOND_DISPLAY_NONE;
-    int order = getBondOrder(idx);
-    if (order < BOND_SINGLE || order > BOND_AROMATIC)
-        return BOND_DISPLAY_NONE;
-    return display->second;
-}
-
-bool BaseMolecule::hasBondDisplay() const
-{
-    for (int i = edgeBegin(); i < edgeEnd(); i = edgeNext(i))
-        if (getBondDisplay(i) != BOND_DISPLAY_NONE)
-            return true;
-    return false;
-}
-
-void BaseMolecule::setBondDisplay(int idx, int display)
-{
-    if (display == BOND_DISPLAY_NONE)
-        _bond_displays.erase(idx);
-    else
-        _bond_displays[idx] = display;
-}
-
 int BaseMolecule::getBondCrossing(int idx) const
 {
     auto crossing = _bond_crossings.find(idx);

@@ -530,7 +530,7 @@ void MoleculeJsonSaver::saveBonds(BaseMolecule& mol, JsonWriter& writer)
                 }
             }
 
-            if (mol.getBondDisplay(i) == BOND_DISPLAY_BOLD)
+            if (mol.bond_displays.getDisplay(mol, i) == BOND_DISPLAY_BOLD)
             {
                 writer.Key("display");
                 writer.String("bold");

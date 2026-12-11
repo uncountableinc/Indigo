@@ -62,7 +62,8 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 - `molfile_saver.cpp` — COP copolymer (v2000 `M SCN` only), COM/MON/MIX, bracket export,
   multi-string wrapping
 - `base_molecule.cpp` — COM/MON/MIX, KET bond display
-- `base_molecule.h` / `base_molecule_misc.cpp` — KET bond display
+- `base_molecule.h` — KET bond display
+- `molecule_bond_displays.h` / `.cpp` — KET bond display
 - `molecule_layout.cpp` — bracket export, COP copolymer (bracket placement)
 - `molecule_gross_formula.cpp` — gross formula isotope reset
 - `molecule_cip_calculator.h` / `.cpp` — CIP R/S, CIP axial P/M, CIP automorphism gate

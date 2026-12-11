@@ -37,6 +37,7 @@
 #include "molecule/molecule_allene_stereo.h"
 #include "molecule/molecule_arom.h"
 #include "molecule/molecule_attachment_groups.h"
+#include "molecule/molecule_bond_displays.h"
 #include "molecule/molecule_cip_calculator.h"
 #include "molecule/molecule_cis_trans.h"
 #include "molecule/molecule_haptic_bonds.h"
@@ -620,6 +621,8 @@ namespace indigo
 
         MoleculeHapticBonds haptic_bonds;
 
+        MoleculeBondDisplays bond_displays;
+
         bool use_scsr_sgroups_only = false;
         bool remove_scsr_lgrp = false;
         bool use_scsr_name = false;
@@ -714,12 +717,6 @@ namespace indigo
         void setBondDirection(int idx, int dir);
 
         int getBondDirection2(int center_idx, int nei_idx);
-
-        // A display applies only to a single, double, triple or aromatic bond without stereo:
-        // on any other bond the stored value reads as BOND_DISPLAY_NONE.
-        int getBondDisplay(int idx) const;
-        bool hasBondDisplay() const;
-        void setBondDisplay(int idx, int display);
 
         int getBondCrossing(int idx) const;
         bool hasBondCrossing() const;
@@ -889,7 +886,6 @@ namespace indigo
         Array<int> _sl_bonds;
 
         Array<int> _bond_directions;
-        std::map<int, int> _bond_displays;
         std::map<int, int> _bond_crossings;
         std::map<int, KetObjectAnnotation> _bond_annotations;
         std::map<int, KetObjectAnnotation> _atom_annotations;

@@ -81,7 +81,8 @@ void RxnfileSaver::_saveReaction()
                 _v2000 = false;
                 break;
             }
-            if (_brxn->getBaseMolecule(i).hasBondDisplay())
+            BaseMolecule& mol = _brxn->getBaseMolecule(i);
+            if (mol.bond_displays.exists(mol))
             {
                 _v2000 = false;
                 break;

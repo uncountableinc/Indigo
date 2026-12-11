@@ -966,7 +966,7 @@ void MoleculeJsonLoader::parseBonds(const rapidjson::Value& bonds, BaseMolecule&
             int stereo = b.HasMember("stereo") ? b["stereo"].GetInt() : BIOVIA_STEREO_NO;
             if (b.HasMember("customQuery") || order < BOND_SINGLE || order > BOND_AROMATIC || stereo != BIOVIA_STEREO_NO)
                 throw Error("bond #%d: a bold display needs a single, double, triple or aromatic bond without stereo", i);
-            mol.setBondDisplay(bond_idx, BOND_DISPLAY_BOLD);
+            mol.bond_displays.setDisplay(bond_idx, BOND_DISPLAY_BOLD);
         }
         if (b.HasMember(KetKeyCrossing))
         {

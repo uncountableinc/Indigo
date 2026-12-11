@@ -112,7 +112,7 @@ void BaseMolecule::clear()
     _hl_atoms.clear();
     _hl_bonds.clear();
     _bond_directions.clear();
-    _bond_displays.clear();
+    bond_displays.clear();
     _bond_crossings.clear();
     custom_collections.clear();
 
@@ -409,9 +409,7 @@ void BaseMolecule::_mergeWithSubmolecule_Sub(BaseMolecule& mol, const Array<int>
             continue;
         reaction_bond_reacting_center[edge_idx] = mol.reaction_bond_reacting_center[j];
         _bond_directions[edge_idx] = mol.getBondDirection(j);
-        auto display = mol._bond_displays.find(j);
-        if (display != mol._bond_displays.end())
-            _bond_displays[edge_idx] = display->second;
+        bond_displays.copyBond(mol.bond_displays, j, edge_idx);
         auto crossing = mol._bond_crossings.find(j);
         if (crossing != mol._bond_crossings.end())
             _bond_crossings[edge_idx] = crossing->second;
@@ -693,12 +691,7 @@ void BaseMolecule::flipBond(int atom_parent, int atom_from, int atom_to)
     // should mark bond directions properly
     setBondDirection(new_bond_idx, BOND_DIRECTION_MONO);
 
-    auto display = _bond_displays.find(src_bond_idx);
-    if (display != _bond_displays.end())
-    {
-        _bond_displays[new_bond_idx] = display->second;
-        _bond_displays.erase(display);
-    }
+    bond_displays.moveBond(src_bond_idx, new_bond_idx);
 
     auto crossing = _bond_crossings.find(src_bond_idx);
     if (crossing != _bond_crossings.end())
@@ -1080,7 +1073,7 @@ void BaseMolecule::removeAtoms(const Array<int>& indices)
             unhighlightBond(b_idx);
             if (getBondDirection(b_idx) > 0)
                 setBondDirection(b_idx, BOND_DIRECTION_MONO);
-            _bond_displays.erase(b_idx);
+            bond_displays.removeBond(b_idx);
             _bond_crossings.erase(b_idx);
         }
     }
@@ -1155,7 +1148,7 @@ void BaseMolecule::removeBonds(const Array<int>& indices)
         if (getBondDirection(indices[i]) > 0)
             setBondDirection(indices[i], BOND_DIRECTION_MONO);
         removeEdge(indices[i]);
-        _bond_displays.erase(indices[i]);
+        bond_displays.removeBond(indices[i]);
         _bond_crossings.erase(indices[i]);
         _bond_annotations.erase(indices[i]);
     }

@@ -807,7 +807,7 @@ void MolfileLoader::_readCtab3000()
                 if (bond_order < BOND_SINGLE || bond_order > BOND_AROMATIC || _bmol->getBondDirection(i) != BOND_DIRECTION_MONO ||
                     _bmol->cis_trans.isIgnored(i))
                     throw Error("bond #%d: a bold display needs a single, double, triple or aromatic bond without stereo", i);
-                _bmol->setBondDisplay(i, BOND_DISPLAY_BOLD);
+                _bmol->bond_displays.setDisplay(i, BOND_DISPLAY_BOLD);
             }
 
             if (!endpoints.empty())

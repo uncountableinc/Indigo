@@ -296,7 +296,7 @@ void MolfileSaver::_saveMolecule(BaseMolecule& bmol, bool query)
     {
         // auto-detect the format: save to v3000 molfile only
         // if v2000 is not enough
-        _v2000 = !(pmol->hasHighlighting() || pmol->stereocenters.haveEnhancedStereocenter() || pmol->hasBondDisplay() ||
+        _v2000 = !(pmol->hasHighlighting() || pmol->stereocenters.haveEnhancedStereocenter() || pmol->bond_displays.exists(*pmol) ||
                    (pmol->vertexCount() > 999 || pmol->edgeCount() > 999 || pmol->tgroups.getTGroupCount()) || has_dat_xbonds || component_order_needs_v3000);
     }
 
@@ -974,7 +974,7 @@ void MolfileSaver::_writeCtab(Output& output, BaseMolecule& mol, bool query)
         if (topology != 0)
             out.printf(" TOPO=%d", topology);
 
-        if (mol.getBondDisplay(i) == BOND_DISPLAY_BOLD)
+        if (mol.bond_displays.getDisplay(mol, i) == BOND_DISPLAY_BOLD)
             out.printf(" DISP=BOLD");
 
         const auto haptic = haptic_by_edge.find(i);
