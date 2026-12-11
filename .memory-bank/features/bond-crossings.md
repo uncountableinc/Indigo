@@ -27,7 +27,13 @@ Rendering, with no option: every render of a molecule applies it. KET: the optio
 - WHEN a back bond is single, double, triple, aromatic, any, or a haptic line THEN each of its lines
   loses the same stretch of the bond axis: the part within the half width of the front bond plus 0.1
   bond length of the front centre line, measured across the crossing angle and at most 0.35 bond
-  length on each side. The bond length is the mean bond length of the molecule.
+  length on each side. The bond length is the mean bond length of the molecule. The gap is never
+  narrower than the front line across the crossing angle.
+- WHEN a gap would leave a visible piece of the back bond shorter than 0.15 bond length on one side,
+  counted from the atom label or atom centre, THEN the piece is dropped and the gap runs to that end
+  of the bond, so the clearance past the front line stays.
+- WHEN both sides would drop, so the back bond would vanish, THEN the gap narrows until each side keeps
+  a piece of 0.15 bond length, and no further than the front line across the crossing angle.
 - WHEN the back bond is a wedge, hashed, wavy, bold stereo, dative or hydrogen bond THEN it is drawn
   whole. As a front bond it still cuts the other one.
 - WHEN two bonds share an atom, touch at an end, run parallel, or overlap on one line THEN both are
