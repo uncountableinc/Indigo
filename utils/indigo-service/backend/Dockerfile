@@ -55,6 +55,10 @@ RUN apt purge -y curl unzip && \
     apt autoremove -y && \
     rm -rf /opt/* /var/lib/apt/lists/*
 
+RUN useradd --system --no-create-home --uid 10001 --shell /usr/sbin/nologin indigo && \
+    chown -R indigo:indigo /run /var/log/supervisor /var/log/redis /var/lib/redis
+USER 10001
+
 EXPOSE 80
 WORKDIR /srv/api
 # CMD gunicorn --bind 0.0.0.0:80 --workers=$(nproc) app:app
