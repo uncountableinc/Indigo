@@ -27,10 +27,19 @@ KET_TEMPLATE = """{
 }"""
 
 
-def render_paths(sgroup):
+def render_svg(sgroup):
     mol = indigo.loadMolecule(KET_TEMPLATE.replace("SGROUP", sgroup))
-    svg = bytes(renderer.renderToBuffer(mol)).decode("utf-8")
-    return svg.count("<path")
+    return bytes(renderer.renderToBuffer(mol)).decode("utf-8")
+
+
+def render_paths(sgroup):
+    return render_svg(sgroup).count("<path")
+
+
+# Cairo draws each label character as one <use> of a shared glyph path, so a
+# longer label adds a <use> but can add no <path>.
+def render_glyphs(sgroup):
+    return render_svg(sgroup).count("<use")
 
 
 baseline = render_paths('{ "type": "MON", "atoms": [0, 1, 2] }')
@@ -61,14 +70,14 @@ for name, sgroup in CASES:
     )
 
 # Ketcher saves the "c" subscript with each component, so the order must follow it.
-unnumbered = render_paths(
+unnumbered = render_glyphs(
     '{ "type": "COM", "atoms": [0, 1, 2], "subscript": "c" }'
 )
 
 print("*** a component label shows its order after the subscript ***")
 for name, sgroup in CASES[:3]:
     print(
-        "{0}: more paths than unnumbered COM = {1}".format(
-            name, render_paths(sgroup) > unnumbered
+        "{0}: more glyphs than unnumbered COM = {1}".format(
+            name, render_glyphs(sgroup) > unnumbered
         )
     )
