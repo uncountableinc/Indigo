@@ -662,6 +662,24 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, Rect2f parent)
             parent = ILLEGAL_RECT();
         }
 
+        if (sgroup.sgroup_type == SGroup::SG_TYPE_COM || sgroup.sgroup_type == SGroup::SG_TYPE_MIX)
+        {
+            Sgroup& sg = _data.sgroups.push();
+            _loadBracketsAuto(sgroup, sg);
+            int tiIndex = _pushTextItem(sg, RenderItem::RIT_SGROUP);
+            TextItem& index = _data.textitems[tiIndex];
+            index.fontsize = FONT_SIZE_ATTR;
+            const bool has_label = sgroup.label.size() > 0 && sgroup.label[0] != 0;
+            const char* label = has_label ? sgroup.label.ptr() : (sgroup.sgroup_type == SGroup::SG_TYPE_MIX ? "mix" : "c");
+            // Ketcher saves the default "c" label with each component, so the order follows any label
+            if (sgroup.sgroup_type == SGroup::SG_TYPE_COM && sgroup.hasComponentOrder())
+                bprintf(index.text, "%s%d", label, sgroup.component_order);
+            else
+                bprintf(index.text, "%s", label);
+            _positionIndex(sg, tiIndex, true);
+            parent = ILLEGAL_RECT();
+        }
+
         if (sgroup.sgroup_type == SGroup::SG_TYPE_MUL)
         {
             const MultipleGroup& group = (MultipleGroup&)sgroup;
