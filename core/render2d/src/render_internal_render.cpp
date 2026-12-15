@@ -20,6 +20,8 @@
 #include "base_cpp/scanner.h"
 #include "base_cpp/tree.h"
 #include "molecule/molecule.h"
+#include "molecule/molecule_attachment_groups.h"
+#include "molecule/molecule_haptic_bonds.h"
 #include "molecule/molecule_sgroups.h"
 #include "molecule/query_molecule.h"
 #include "reaction/query_reaction.h"
@@ -167,10 +169,27 @@ void MoleculeRenderInternal::_renderRings()
                 if (_edgeIsHighlighted(be.bid))
                     _cw.setHighlight();
                 float a0 = ring.angles[k], a1 = ring.angles[(k + 1) % ring.bondEnds.size()];
+                if (ring.marker.useEllipse)
+                {
+                    Vec2f majorAxis(cos(ring.marker.rotation), sin(ring.marker.rotation));
+                    Vec2f minorAxis(-majorAxis.y, majorAxis.x);
+                    Vec2f first = _ad(be.aid).pos - ring.center;
+                    BondEnd& next = _be(ring.bondEnds[(k + 1) % ring.bondEnds.size()]);
+                    Vec2f second = _ad(next.aid).pos - ring.center;
+                    a0 = atan2(Vec2f::dot(first, minorAxis) / ring.marker.radiusY, Vec2f::dot(first, majorAxis) / ring.marker.radiusX);
+                    a1 = atan2(Vec2f::dot(second, minorAxis) / ring.marker.radiusY, Vec2f::dot(second, majorAxis) / ring.marker.radiusX);
+                }
+                float start = std::min(a0, a1);
+                float end = std::max(a0, a1);
                 if (fabs(a1 - a0) > M_PI)
-                    _cw.drawArc(ring.center, r, std::max(a0, a1), std::min(a0, a1));
+                {
+                    start = end;
+                    end = std::min(a0, a1);
+                }
+                if (ring.marker.useEllipse)
+                    _cw.drawEllipseArc(ring.center, ring.marker.radiusX, ring.marker.radiusY, ring.marker.rotation, start, end);
                 else
-                    _cw.drawArc(ring.center, r, std::min(a0, a1), std::max(a0, a1));
+                    _cw.drawArc(ring.center, r, start, end);
                 if (_edgeIsHighlighted(be.bid))
                     _cw.resetHighlight();
             }
@@ -182,6 +201,160 @@ void MoleculeRenderInternal::_renderBonds()
 {
     for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
         _drawBond(i);
+}
+
+void MoleculeRenderInternal::_findBondCrossings()
+{
+    // KET order: the bonds, then the haptic lines.
+    std::vector<CrossingSegment> segments;
+    float totalLength = 0;
+    for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
+    {
+        const BondDescr& bd = _bd(i);
+        CrossingSegment& segment = segments.emplace_back();
+        segment.begin = bd.vb;
+        segment.end = bd.ve;
+        segment.beginAtom = bd.beg;
+        segment.endAtom = bd.end;
+        const int crossing = _mol->getBondCrossing(i);
+        segment.rank = crossing == BOND_CROSSING_FRONT ? 1 : (crossing == BOND_CROSSING_BACK ? -1 : 0);
+        segment.halfWidth = _crossingHalfWidth(bd);
+        segment.cut = _drawsCrossingGap(bd);
+        segment.hiddenBegin = _be(bd.be1).offset;
+        segment.hiddenEnd = _be(bd.be2).offset;
+        totalLength += bd.length;
+    }
+    const size_t bondCount = segments.size();
+
+    const MoleculeHapticBonds& haptic = _mol->haptic_bonds;
+    std::vector<int> hapticOfSegment;
+    for (int i = haptic.begin(); i != haptic.end(); i = haptic.next(i))
+    {
+        const HapticBond& bond = haptic.at(i);
+        Vec2f begin, end;
+        int begin_label = -1, end_label = -1;
+        if (bond.type() != _BOND_HAPTIC || !_hapticEndpointPos(bond.begin(), begin, begin_label) || !_hapticEndpointPos(bond.end(), end, end_label))
+            continue;
+
+        CrossingSegment& segment = segments.emplace_back();
+        segment.begin = begin;
+        segment.end = end;
+        segment.beginAtom = bond.begin().isGroup() ? -1 : bond.begin().index();
+        segment.endAtom = bond.end().isGroup() ? -1 : bond.end().index();
+        segment.halfWidth = _settings.bondLineWidth / 2;
+        Vec2f visibleBegin = begin, visibleEnd = end;
+        _clipHapticEndToLabel(begin_label, visibleBegin, end);
+        _clipHapticEndToLabel(end_label, visibleEnd, begin);
+        segment.hiddenBegin = Vec2f::dist(begin, visibleBegin);
+        segment.hiddenEnd = Vec2f::dist(end, visibleEnd);
+        segment.groupAtEnd = bond.end().isGroup();
+        const HapticBond::Endpoint& group = segment.groupAtEnd ? bond.end() : bond.begin();
+        if (group.isGroup())
+            segment.groupAtoms = _mol->attachment_groups.group(group.index()).atoms();
+        hapticOfSegment.push_back(i);
+    }
+
+    const float bondLength = bondCount > 0 ? totalLength / bondCount : 1.0f;
+    std::vector<std::vector<CrossingGap>> gaps = findCrossingGaps(segments, bondLength);
+
+    size_t k = 0;
+    for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
+        _bd(i).crossingGaps.swap(gaps[k++]);
+    _hapticCrossingGaps.assign(std::max(haptic.end(), 0), {});
+    for (int hapticIdx : hapticOfSegment)
+        _hapticCrossingGaps[hapticIdx].swap(gaps[k++]);
+}
+
+bool MoleculeRenderInternal::_hapticEndpointPos(const HapticBond::Endpoint& endpoint, Vec2f& pos, int& label_atom)
+{
+    label_atom = -1;
+
+    if (!endpoint.isGroup())
+    {
+        if (!_mol->hasVertex(endpoint.index()))
+            return false;
+        pos = _ad(endpoint.index()).pos;
+        label_atom = endpoint.index();
+        return true;
+    }
+
+    const MoleculeAttachmentGroups& groups = _mol->attachment_groups;
+    if (!groups.hasGroup(endpoint.index()))
+        return false;
+
+    // A group end is the centroid of its members: the point the star of a V3000
+    // record stands for. Canvas positions, not the molecule's, hence the
+    // point-taking form of the rule.
+    std::vector<Vec2f> positions;
+    for (int atom : groups.group(endpoint.index()).atoms())
+    {
+        if (!_mol->hasVertex(atom))
+            return false;
+        positions.push_back(_ad(atom).pos);
+    }
+
+    if (positions.empty())
+        return false;
+
+    pos = AttachmentGroup::centreOf(positions);
+    return true;
+}
+
+void MoleculeRenderInternal::_clipHapticEndToLabel(int label_atom, Vec2f& pos, const Vec2f& other)
+{
+    if (label_atom < 0)
+        return;
+
+    Vec2f dir;
+    dir.diff(other, pos);
+    if (!dir.normalize())
+        return;
+
+    // -1 is how _getBondOffset says "this atom draws no label": a value to discard,
+    // not to move by - unclamped it drags the end a unit the other way. So do the
+    // other two callers.
+    const float offset = _getBondOffset(label_atom, pos, dir, _settings.bondLineWidth);
+    if (offset > 0)
+        pos.addScaled(dir, offset);
+}
+
+void MoleculeRenderInternal::_renderHapticBonds()
+{
+    // No edge of the graph, so no part of the bond pipeline draws it. A plain line:
+    // no arrowhead - this is not a dative bond - and no marker at the centre.
+    const MoleculeHapticBonds& bonds = _mol->haptic_bonds;
+    if (bonds.isEmpty())
+        return;
+
+    _cw.setLineWidth(_settings.bondLineWidth);
+    _cw.setSingleSource(CWC_BASE);
+
+    for (int i = bonds.begin(); i != bonds.end(); i = bonds.next(i))
+    {
+        const HapticBond& bond = bonds.at(i);
+
+        // A variable attachment (#3731) shares the container and is drawn its own
+        // way; drawn here it would become a haptic bond on the picture.
+        if (bond.type() != _BOND_HAPTIC)
+            continue;
+
+        Vec2f begin, end;
+        int begin_label = -1, end_label = -1;
+        if (!_hapticEndpointPos(bond.begin(), begin, begin_label) || !_hapticEndpointPos(bond.end(), end, end_label))
+            continue;
+
+        if (Vec2f::dist(begin, end) < EPSILON)
+            continue;
+
+        Vec2f axis;
+        axis.diff(end, begin);
+        axis.normalize();
+        const Vec2f axisBegin = begin;
+
+        _clipHapticEndToLabel(begin_label, begin, end);
+        _clipHapticEndToLabel(end_label, end, begin);
+        drawLineWithGaps(_hapticCrossingGaps[i], axisBegin, axis, begin, end, [this](const Vec2f& a, const Vec2f& b) { _cw.drawLine(a, b); });
+    }
 }
 
 void MoleculeRenderInternal::_renderSGroups()
@@ -460,6 +633,13 @@ void MoleculeRenderInternal::_initBondData()
 
 void MoleculeRenderInternal::_initBoldStereoBonds()
 {
+    for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
+    {
+        BondDescr& d = _bd(i);
+        if (_mol->getBondDisplay(i) == BOND_DISPLAY_BOLD)
+            d.stereodir = BOND_STEREO_BOLD;
+    }
+
     if (!_opt.boldBondDetection)
         return;
     for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))

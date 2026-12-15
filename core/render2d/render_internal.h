@@ -116,6 +116,17 @@ namespace indigo
         void _setHighlightOpt();
         void _resetHighlightOpt();
         void _renderBonds();
+        void _findBondCrossings();
+        float _crossingHalfWidth(const BondDescr& bd) const;
+        bool _drawsCrossingGap(const BondDescr& bd) const;
+        void _drawBondLine(const BondDescr& bd, const Vec2f& a, const Vec2f& b);
+        void _renderHapticBonds();
+        // The atom itself, or the centre of the group acting as one endpoint.
+        // False when the endpoint has no atoms left to draw from.
+        // `label_atom` receives the atom whose label the line has to clear, or -1
+        // for a group, which draws no label.
+        bool _hapticEndpointPos(const HapticBond::Endpoint& endpoint, Vec2f& pos, int& label_atom);
+        void _clipHapticEndToLabel(int label_atom, Vec2f& pos, const Vec2f& other);
         void _applyBondOffset();
         void _setBondCenter();
         float _getBondOffset(int aid, const Vec2f& pos, const Vec2f& dir, const float bondWidth);
@@ -247,6 +258,8 @@ namespace indigo
         TL_CP_DECL(Array<int>, _atomMapping);
         TL_CP_DECL(Array<int>, _atomMappingInv);
         TL_CP_DECL(BaseMolecule::Mapping, _bondMappingInv);
+        // The gaps of each haptic line, by its index in haptic_bonds.
+        std::vector<std::vector<CrossingGap>> _hapticCrossingGaps;
     };
 
 } // namespace indigo

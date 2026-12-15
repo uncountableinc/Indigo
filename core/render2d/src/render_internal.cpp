@@ -26,6 +26,7 @@
 #include "reaction/query_reaction.h"
 #include "reaction/reaction.h"
 #include "render_context.h"
+#include "ring_marker_geometry.h"
 #include <regex>
 
 #ifdef _WIN32
@@ -38,6 +39,12 @@ static bool _isBondWide(const BondDescr& bd)
 {
     return bd.type == BOND_DOUBLE || bd.type == BOND_TRIPLE || bd.queryType == _BOND_DOUBLE_OR_AROMATIC || bd.queryType == _BOND_SINGLE_OR_AROMATIC ||
            _BOND_SINGLE_OR_DOUBLE;
+}
+
+// An S-group read without a label keeps an empty array, and its ptr() is null.
+static const char* _labelText(const SGroup& sgroup, const char* text_when_absent = "")
+{
+    return sgroup.label.size() > 0 ? sgroup.label.ptr() : text_when_absent;
 }
 
 RenderOptions::RenderOptions()
@@ -82,6 +89,7 @@ void RenderOptions::clearRenderOptions()
     showCycles = false;
     agentsBelowArrow = true;
     atomColorProp.clear();
+    svgUniqueId = true;
     ppi = LayoutOptions::DEFAULT_PPI;
     fontSize = -1;
     fontSizeUnit = UnitsOfMeasure::PT;
@@ -259,7 +267,11 @@ void MoleculeRenderInternal::render()
 
     _setBondCenter();
 
+    _findBondCrossings();
+
     _renderBonds();
+
+    _renderHapticBonds();
 
     _renderRings();
 
@@ -622,9 +634,9 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, Rect2f parent)
             int tiIndex = _pushTextItem(sg, RenderItem::RIT_SGROUP);
             TextItem& index = _data.textitems[tiIndex];
             index.fontsize = FONT_SIZE_ATTR;
-            bprintf(index.text, group.label.size() > 0 ? group.label.ptr() : "n");
+            bprintf(index.text, "%s", _labelText(group, "n"));
             _positionIndex(sg, tiIndex, true);
-            const int connectivity = group.connectivity.value_or(RepeatingUnit::HEAD_TO_TAIL);
+            const int connectivity = group.connectivity;
             if (connectivity != RepeatingUnit::HEAD_TO_TAIL)
             {
                 int tiConn = _pushTextItem(sg, RenderItem::RIT_SGROUP);
@@ -696,7 +708,7 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, Rect2f parent)
             int tiIndex = _pushTextItem(sg, RenderItem::RIT_SGROUP);
             TextItem& index = _data.textitems[tiIndex];
             index.fontsize = FONT_SIZE_ATTR;
-            bprintf(index.text, "%s", group.label.ptr());
+            bprintf(index.text, "%s", _labelText(group));
             _positionIndex(sg, tiIndex, true);
 
             parent = ILLEGAL_RECT();
@@ -766,7 +778,7 @@ void MoleculeRenderInternal::_loadBracketsAuto(const SGroup& group, Sgroup& sg)
     Array<Vec2f[2]> brackets;
     _placeBrackets(sg, group.atoms, brackets);
 
-    const bool isBracketsCoordinates = group.brackets.size() != 0 && Vec2f::distSqr(group.brackets.at(0)[0], group.brackets.at(0)[1]) > EPSILON;
+    const bool isBracketsCoordinates = group.brackets.size() >= 2 && !group.isZeroLengthBracket(0) && !group.isZeroLengthBracket(1);
     if (isBracketsCoordinates)
     {
         Array<Vec2f[2]> temp;
@@ -871,16 +883,17 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                         centre.scale(1.0f / group.atoms.size());
                     }
                     int superAtomID = -1;
+                    const char* label = _labelText(group);
 
                     if (mol.isQueryMolecule())
                     {
-                        superAtomID = mol.asQueryMolecule().addAtom(new QueryMolecule::Atom(QueryMolecule::ATOM_PSEUDO, group.label.ptr()));
+                        superAtomID = mol.asQueryMolecule().addAtom(new QueryMolecule::Atom(QueryMolecule::ATOM_PSEUDO, label));
                     }
                     else
                     {
                         Molecule& amol = mol.asMolecule();
                         superAtomID = amol.addAtom(ELEM_PSEUDO);
-                        amol.setPseudoAtom(superAtomID, group.label.ptr());
+                        amol.setPseudoAtom(superAtomID, label);
                     }
                     QS_DEF(RedBlackSet<int>, groupAtoms);
                     groupAtoms.clear();
@@ -908,6 +921,13 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                                 if (mol.findEdgeIndex(neighboringAtomID, superAtomID) < 0)
                                 {
                                     int oldBondMappingInvPosition = _bondMappingInv.at(neighboringBondID);
+                                    bool restoreStereocenter = !mol.isQueryMolecule() && mol.stereocenters.exists(neighboringAtomID);
+                                    int savedStereoType = 0, savedStereoGroup = 0;
+                                    if (restoreStereocenter)
+                                    {
+                                        savedStereoType = mol.stereocenters.getType(neighboringAtomID);
+                                        savedStereoGroup = mol.stereocenters.getGroup(neighboringAtomID);
+                                    }
                                     if (mol.isQueryMolecule())
                                     {
                                         QueryMolecule& qm = mol.asQueryMolecule();
@@ -923,6 +943,8 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                                         amol.setEdgeTopology(bondID, oldBondTopology);
                                         amol.setBondDirection(bondID, oldBondDirection);
                                     }
+                                    if (restoreStereocenter && !mol.stereocenters.exists(neighboringAtomID))
+                                        mol.addStereocentersIgnoreBad(neighboringAtomID, savedStereoType, savedStereoGroup, false);
                                     if (_bondMappingInv.find(bondID) != _bondMappingInv.end())
                                         _bondMappingInv.erase(bondID);
                                     _bondMappingInv.emplace(bondID, oldBondMappingInvPosition);
@@ -1312,12 +1334,16 @@ void MoleculeRenderInternal::_findRings()
         Ring& ring = _data.rings[i];
 
         Array<Vec2f> pp;
+        std::vector<Vec2f> points;
         for (int j = 0; j < ring.bondEnds.size(); ++j)
+        {
             pp.push().copy(_ad(_be(ring.bondEnds[j]).aid).pos);
+            points.push_back(pp.top());
+        }
 
-        for (int j = 0; j < ring.bondEnds.size(); ++j)
-            ring.center.add(pp[j]);
-        ring.center.scale(1.0f / ring.bondEnds.size());
+        ring.marker = fitRingMarkerGeometry(points);
+        ring.center = ring.marker.center;
+        float radius = -1;
 
         //{
         //   TextItem ti;
@@ -1328,18 +1354,17 @@ void MoleculeRenderInternal::_findRings()
         //   _cw.drawTextItemText(ti);
         //}
 
-        float r = -1;
         for (int j = 0; j < ring.bondEnds.size(); ++j)
         {
             Vec2f df;
             BondEnd& be = _be(ring.bondEnds[j]);
             df.diff(pp[j], ring.center);
-            float l = fabs(Vec2f::dot(df, be.lnorm));
-            if (r < 0 || l < r)
-                r = l;
+            float distance = fabs(Vec2f::dot(df, be.lnorm));
+            if (radius < 0 || distance < radius)
+                radius = distance;
             ring.angles.push(atan2(df.y, df.x));
         }
-        ring.radius = r;
+        ring.radius = radius;
 
         ring.aromatic = true;
         int dblBondCount = 0;

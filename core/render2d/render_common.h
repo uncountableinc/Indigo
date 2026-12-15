@@ -24,7 +24,13 @@
 #include "layout/metalayout.h"
 #include "molecule/elements.h"
 #include "reaction/base_reaction.h"
+#include "render_bond_crossings.h"
 #include "render_cdxml.h"
+#include "ring_marker_geometry.h"
+
+#include <memory>
+#include <string>
+#include <vector>
 
 typedef void* PVOID;
 
@@ -353,6 +359,7 @@ namespace indigo
         int tiTopology;
         int topology;
         int reactingCenter;
+        std::vector<CrossingGap> crossingGaps;
 
     private:
         BondDescr(const BondDescr& bd);
@@ -369,6 +376,7 @@ namespace indigo
         bool aromatic;
         Vec2f center;
         float radius;
+        RingMarkerGeometry marker;
 
     private:
         Ring(const Ring& r);
@@ -540,6 +548,14 @@ namespace indigo
         CanvasOptions(const CanvasOptions&);
     };
 
+    struct RenderFont
+    {
+        RenderFont(std::string name, std::vector<byte> data);
+
+        std::string name;
+        std::shared_ptr<std::vector<byte>> data;
+    };
+
     class RenderOptions
     {
     public:
@@ -581,6 +597,7 @@ namespace indigo
         bool showCycles; // for diagnostic purposes
         bool agentsBelowArrow;
         Array<char> atomColorProp;
+        bool svgUniqueId; // prefix every id in the SVG output so several SVGs can share one page
         std::unique_ptr<RenderCdxmlContext> cdxml_context;
         // ACS settings
         float bond_length_px;

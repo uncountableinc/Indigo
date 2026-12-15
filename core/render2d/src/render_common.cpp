@@ -25,6 +25,8 @@
 #include "reaction/query_reaction.h"
 #include "reaction/reaction.h"
 
+#include <utility>
+
 #ifdef _WIN32
 #pragma warning(push, 4)
 #endif
@@ -57,6 +59,10 @@ namespace indigo
         return sqrt((1 + cs) / (1 - cs));
     }
 } // namespace indigo
+
+RenderFont::RenderFont(std::string name, std::vector<byte> data) : name(std::move(name)), data(std::make_shared<std::vector<byte>>(std::move(data)))
+{
+}
 
 RenderItem::RenderItem()
 {
@@ -229,6 +235,7 @@ void BondDescr::clear()
     isShort = false;
     length = 0;
     norm = dir = vb = ve = center = {0, 0};
+    crossingGaps.clear();
 }
 
 int BondDescr::getBondEnd(int aid) const
@@ -253,6 +260,7 @@ void Ring::clear()
     aromatic = true;
     center.set(0, 0);
     radius = 0;
+    marker = RingMarkerGeometry();
 }
 
 MoleculeRenderData::MoleculeRenderData()

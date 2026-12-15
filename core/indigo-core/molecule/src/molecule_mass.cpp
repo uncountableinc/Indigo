@@ -25,6 +25,9 @@
 
 using namespace indigo;
 
+// CODATA 2018 electron mass in unified atomic mass units, https://physics.nist.gov/cgi-bin/cuu/Value?meu
+static const double ELECTRON_MASS = 0.000548579909065;
+
 IMPL_ERROR(MoleculeMass, "calculation error");
 
 MoleculeMass::MoleculeMass()
@@ -232,6 +235,7 @@ double MoleculeMass::monoisotopicMass(BaseMolecule& mol)
     mol.restoreAromaticHydrogens();
 
     double molmass = 0;
+    int net_charge = 0;
 
     for (int v = mol.vertexBegin(); v != mol.vertexEnd(); v = mol.vertexNext(v))
     {
@@ -263,9 +267,13 @@ double MoleculeMass::monoisotopicMass(BaseMolecule& mol)
 
         // Add hydrogens
         molmass += Element::getRelativeIsotopicMass(ELEM_H, 1) * impl_h;
+
+        int charge = mol.getAtomCharge(v);
+        if (charge != CHARGE_UNKNOWN)
+            net_charge += charge;
     }
 
-    return molmass;
+    return molmass - net_charge * ELECTRON_MASS;
 }
 
 int MoleculeMass::nominalMass(BaseMolecule& mol)
