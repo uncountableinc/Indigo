@@ -36,10 +36,14 @@ def render_paths(sgroup):
 baseline = render_paths('{ "type": "MON", "atoms": [0, 1, 2] }')
 
 CASES = (
-    ("COM", '{ "type": "COM", "atoms": [0, 1, 2], "compno": 2 }'),
+    ("COM", '{ "type": "COM", "atoms": [0, 1, 2], "componentOrder": 2 }'),
     (
         "COM subscript",
-        '{ "type": "COM", "atoms": [0, 1, 2], "compno": 2, "subscript": "c" }',
+        '{ "type": "COM", "atoms": [0, 1, 2], "componentOrder": 2, "subscript": "c" }',
+    ),
+    (
+        "COM legacy compno",
+        '{ "type": "COM", "atoms": [0, 1, 2], "compno": 2 }',
     ),
     ("MIX", '{ "type": "MIX", "atoms": [0, 1, 2] }'),
     (
@@ -53,5 +57,18 @@ for name, sgroup in CASES:
     print(
         "{0}: more paths than MON = {1}".format(
             name, render_paths(sgroup) > baseline
+        )
+    )
+
+# Ketcher saves the "c" subscript with each component, so the order must follow it.
+unnumbered = render_paths(
+    '{ "type": "COM", "atoms": [0, 1, 2], "subscript": "c" }'
+)
+
+print("*** a component label shows its order after the subscript ***")
+for name, sgroup in CASES[:3]:
+    print(
+        "{0}: more paths than unnumbered COM = {1}".format(
+            name, render_paths(sgroup) > unnumbered
         )
     )

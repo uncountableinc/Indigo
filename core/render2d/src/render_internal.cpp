@@ -669,14 +669,13 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, Rect2f parent)
             int tiIndex = _pushTextItem(sg, RenderItem::RIT_SGROUP);
             TextItem& index = _data.textitems[tiIndex];
             index.fontsize = FONT_SIZE_ATTR;
-            if (sgroup.label.size() > 0 && sgroup.label[0] != 0)
-                bprintf(index.text, "%s", sgroup.label.ptr());
-            else if (sgroup.sgroup_type == SGroup::SG_TYPE_MIX)
-                bprintf(index.text, "mix");
-            else if (((ComponentGroup&)sgroup).component_count > 0)
-                bprintf(index.text, "c%d", ((ComponentGroup&)sgroup).component_count);
+            const bool has_label = sgroup.label.size() > 0 && sgroup.label[0] != 0;
+            const char* label = has_label ? sgroup.label.ptr() : (sgroup.sgroup_type == SGroup::SG_TYPE_MIX ? "mix" : "c");
+            // Ketcher saves the default "c" label with each component, so the order follows any label
+            if (sgroup.sgroup_type == SGroup::SG_TYPE_COM && sgroup.hasComponentOrder())
+                bprintf(index.text, "%s%d", label, sgroup.component_order);
             else
-                bprintf(index.text, "c");
+                bprintf(index.text, "%s", label);
             _positionIndex(sg, tiIndex, true);
             parent = ILLEGAL_RECT();
         }
