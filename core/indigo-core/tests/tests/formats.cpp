@@ -37,6 +37,7 @@
 #include <molecule/cml_saver.h>
 #include <molecule/molecule_cdxml_loader.h>
 #include <molecule/molecule_cdxml_saver.h>
+#include <molecule/molecule_gross_formula.h>
 #include <molecule/molecule_json_loader.h>
 #include <molecule/molecule_json_saver.h>
 #include <molecule/molecule_mass.h>
@@ -116,6 +117,33 @@ TEST_F(IndigoCoreFormatsTest, save_cdxml)
     saver.saveMolecule(t_mol);
 
     ASSERT_TRUE(out.size() > 2000);
+}
+
+TEST_F(IndigoCoreFormatsTest, cdxml_preserves_explicit_zero_hydrogens_on_carbonyl_carbon)
+{
+    const char* cdxml = R"CDXML(<?xml version="1.0" encoding="UTF-8" ?>
+<CDXML BondLength="14.94">
+<page id="1">
+<fragment id="2">
+<n id="3" p="0 0" Element="27" NumHydrogens="0"/>
+<n id="4" p="14.94 0" Element="6" NumHydrogens="0"/>
+<n id="5" p="29.88 0" Element="8" NumHydrogens="0"/>
+<b id="6" B="3" E="4"/>
+<b id="7" B="4" E="5" Order="2"/>
+</fragment>
+</page></CDXML>)CDXML";
+
+    BufferScanner scanner(cdxml);
+    MoleculeCdxmlLoader loader(scanner);
+    Molecule molecule;
+    loader.loadMolecule(molecule);
+
+    Array<int> gross;
+    MoleculeGrossFormula::collect(molecule, gross);
+    Array<char> formula;
+    MoleculeGrossFormula::toString(gross, formula);
+
+    ASSERT_STREQ("C O Co", formula.ptr());
 }
 
 // Binary CDX stores the radical as a number, CDXML by its name, and the reader
