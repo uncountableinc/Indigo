@@ -1,3 +1,11 @@
+# Indigo 1.50.0-rc.2-unc41
+Released 2026-12-17
+
+## Bugfixes and improvements
+* Uncountable fork: render Component and Mixture S-group brackets.
+* Uncountable fork: apply explicit zero hydrogens from CDXML atoms.
+
+
 # Indigo 1.50.0-rc.2-unc40
 Released 2026-12-10
 
