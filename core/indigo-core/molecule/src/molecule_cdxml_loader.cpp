@@ -1085,7 +1085,7 @@ void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector
             // would produce output that Indigo itself cannot read back.
             if (!is_pseudo_atom)
                 _pmol->setAtomIsotope(atom_idx, atom.isotope);
-            if (atom.hydrogens > 0)
+            if (atom.hydrogens >= 0)
                 _pmol->setImplicitH(atom_idx, atom.hydrogens);
             const int element = atom.element;
             // All metals up to group 13, set implicit hydrogens to 0 if set in the cdxml file (and valence to avoid (0) labels)
@@ -1093,7 +1093,6 @@ void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector
             {
                 if (atom.hydrogens == 0)
                 {
-                    _pmol->setImplicitH(atom_idx, atom.hydrogens);
                     _pmol->setValence(atom_idx, atom.valence);
                 }
             }
