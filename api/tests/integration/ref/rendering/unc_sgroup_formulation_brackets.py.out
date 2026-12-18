@@ -9,5 +9,5 @@ COM: more glyphs than unnumbered COM = True
 COM subscript: more glyphs than unnumbered COM = True
 COM legacy compno: more glyphs than unnumbered COM = True
 *** nested formulation brackets leave space for the inner bracket ***
-nested-mix-first.svg:SUCCEED
-nested-com-first.svg:SUCCEED
+MIX first: nested-mix-first.png rendering status: OK
+COM first: nested-com-first.png rendering status: OK

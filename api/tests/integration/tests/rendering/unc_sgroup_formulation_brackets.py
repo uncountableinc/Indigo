@@ -6,15 +6,15 @@ sys.path.append(
         os.path.join(os.path.abspath(__file__), "..", "..", "..", "common")
     )
 )
-from common.util import compare_diff
 from env_indigo import *  # noqa
+from rendering import checkImageSimilarity
 
 indigo = Indigo()
 renderer = IndigoRenderer(indigo)
 indigo.setOption("render-output-format", "svg")
 indigo.setOption("render-svg-unique-id", False)
-
-ref_path = joinPathPy("ref/", __file__)
+indigo.setOption("render-fonts", "[]")
+indigo.setOption("render-background-color", "255, 255, 255")
 
 KET_TEMPLATE = """{
   "root": { "nodes": [ { "$ref": "mol0" } ] },
@@ -34,6 +34,15 @@ KET_TEMPLATE = """{
 def render_svg(sgroup):
     mol = indigo.loadMolecule(KET_TEMPLATE.replace("SGROUP", sgroup))
     return bytes(renderer.renderToBuffer(mol)).decode("utf-8")
+
+
+def render_png(sgroup, filename):
+    indigo.setOption("render-output-format", "png")
+    mol = indigo.loadMolecule(KET_TEMPLATE.replace("SGROUP", sgroup))
+    renderer.renderToFile(mol, joinPathPy("out/" + filename, __file__))
+    result = checkImageSimilarity(filename, shared=True)
+    indigo.setOption("render-output-format", "svg")
+    return result
 
 
 def render_paths(sgroup):
@@ -98,8 +107,10 @@ SAME_ATOM_CASES = (
     ),
 )
 for name, sgroup in SAME_ATOM_CASES:
-    compare_diff(
-        ref_path,
-        "nested-%s.svg" % name.lower().replace(" ", "-"),
-        render_svg(sgroup),
+    filename = "nested-%s.png" % name.lower().replace(" ", "-")
+    print(
+        "{0}: {1}".format(
+            name,
+            render_png(sgroup, filename),
+        )
     )
