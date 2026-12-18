@@ -2703,7 +2703,8 @@ void MoleculeJsonLoader::loadMetaObjects(rapidjson::Value& meta_objects, MetaDat
                         if (sobj.HasMember("pos"))
                         {
                             auto pos = sobj["pos"].GetArray();
-                            if (pos.Size())
+                            // the box is four corners from the top-left; a shorter array has no opposite corner
+                            if (pos.Size() > 2)
                             {
                                 lt = Vec2f(pos[0]["x"].GetFloat(), pos[0]["y"].GetFloat());
                                 rb = Vec2f(pos[2]["x"].GetFloat(), pos[2]["y"].GetFloat());
