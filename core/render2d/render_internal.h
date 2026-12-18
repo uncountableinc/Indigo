@@ -96,7 +96,7 @@ namespace indigo
         void _initAtomData();
         void _initRGroups();
         void _loadBrackets(Sgroup& sg, const Array<Vec2f[2]>& coord);
-        void _placeBrackets(const SGroup& group, Array<Vec2f[2]>& brackets);
+        void _placeBrackets(Sgroup& sg, const Array<int>& atoms, Array<Vec2f[2]>& brackets);
         void _positionIndex(Sgroup& sg, int ti, bool lower);
         void _loadBracketsAuto(const SGroup& group, Sgroup& sg);
         void _convertCoordinate(const Array<Vec2f[2]>& original, Array<Vec2f[2]>& converted);

@@ -20,7 +20,7 @@
 #include "base_cpp/output.h"
 #include "base_cpp/scanner.h"
 #include "base_cpp/tree.h"
-#include "layout/sgroup_nesting.h"
+#include "layout/sgroup_bracket_layout.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_sgroups.h"
 #include "molecule/query_molecule.h"
@@ -30,6 +30,7 @@
 #include "ring_marker_geometry.h"
 #include <algorithm>
 #include <regex>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -61,66 +62,43 @@ static bool _sameAtoms(const Array<int>& left, const Array<int>& right)
     return sorted_left == sorted_right;
 }
 
-static int _findSGroupIndex(BaseMolecule& molecule, const SGroup& group)
+// Each pair is an unparented Component and a Mixture with the same atoms. Ketcher draws such a Component inside the
+// Mixture, but SGroupNesting nests only a group whose atoms the parent strictly contains, so both get one box.
+static std::vector<std::pair<int, int>> _sameAtomFormulationGroups(BaseMolecule& molecule)
 {
-    for (int i = molecule.sgroups.begin(); i != molecule.sgroups.end(); i = molecule.sgroups.next(i))
-        if (&molecule.sgroups.getSGroup(i) == &group)
-            return i;
-    return -1;
-}
-
-static bool _hasBracketedChildren(BaseMolecule& molecule, const SGroup& group)
-{
-    const int group_idx = _findSGroupIndex(molecule, group);
-    if (group_idx < 0)
-        return false;
-    const std::vector<int> parents = molecule.sgroups.resolveParents();
-    for (int i = molecule.sgroups.begin(); i != molecule.sgroups.end(); i = molecule.sgroups.next(i))
-        if (parents[i] == group_idx && SGroupNesting::isBracketed(molecule.sgroups.getSGroup(i).sgroup_type))
-            return true;
-    return false;
-}
-
-static bool _hasSameAtomFormulationGroups(BaseMolecule& molecule)
-{
+    std::vector<std::pair<int, int>> pairs;
     const std::vector<int> parents = molecule.sgroups.resolveParents();
     for (int component_idx = molecule.sgroups.begin(); component_idx != molecule.sgroups.end(); component_idx = molecule.sgroups.next(component_idx))
     {
         const SGroup& component = molecule.sgroups.getSGroup(component_idx);
-        if (component.sgroup_type != SGroup::SG_TYPE_COM || parents[component_idx] >= 0 || component.parent_idx.value_or(-1) >= 0 ||
-            component.parent_group.value_or(0) > 0)
+        if (component.sgroup_type != SGroup::SG_TYPE_COM || parents[component_idx] >= 0)
             continue;
         for (int mixture_idx = molecule.sgroups.begin(); mixture_idx != molecule.sgroups.end(); mixture_idx = molecule.sgroups.next(mixture_idx))
         {
             const SGroup& mixture = molecule.sgroups.getSGroup(mixture_idx);
-            if (mixture.sgroup_type == SGroup::SG_TYPE_MIX && _sameAtoms(component.atoms, mixture.atoms))
-                return true;
-        }
-    }
-    return false;
-}
-
-// Ketcher treats a Component with the same atoms as its Mixture as a nested group for rendering. Keep this
-// relationship on the renderer clone so KET and MOL parent links remain unchanged.
-static void _nestSameAtomFormulationGroups(BaseMolecule& molecule)
-{
-    const std::vector<int> parents = molecule.sgroups.resolveParents();
-    for (int component_idx = molecule.sgroups.begin(); component_idx != molecule.sgroups.end(); component_idx = molecule.sgroups.next(component_idx))
-    {
-        SGroup& component = molecule.sgroups.getSGroup(component_idx);
-        if (component.sgroup_type != SGroup::SG_TYPE_COM || parents[component_idx] >= 0 || component.parent_idx.value_or(-1) >= 0 ||
-            component.parent_group.value_or(0) > 0)
-            continue;
-        for (int mixture_idx = molecule.sgroups.begin(); mixture_idx != molecule.sgroups.end(); mixture_idx = molecule.sgroups.next(mixture_idx))
-        {
-            const SGroup& mixture = molecule.sgroups.getSGroup(mixture_idx);
-            if (mixture.sgroup_type == SGroup::SG_TYPE_MIX && _sameAtoms(component.atoms, mixture.atoms))
+            if (mixture.sgroup_type == SGroup::SG_TYPE_MIX && parents[mixture_idx] != component_idx && _sameAtoms(component.atoms, mixture.atoms))
             {
-                component.parent_idx = mixture_idx;
+                pairs.emplace_back(component_idx, mixture_idx);
                 break;
             }
         }
     }
+    return pairs;
+}
+
+// On the renderer clone only, so the parents and brackets of the source structure stay as they are: nest each such
+// Component in its Mixture and place the Mixture brackets again, outside the Component brackets.
+static void _nestSameAtomFormulationGroups(BaseMolecule& molecule)
+{
+    const std::vector<std::pair<int, int>> pairs = _sameAtomFormulationGroups(molecule);
+    if (pairs.empty())
+        return;
+    for (const auto& [component_idx, mixture_idx] : pairs)
+    {
+        molecule.sgroups.setParent(component_idx, mixture_idx);
+        molecule.sgroups.getSGroup(mixture_idx).brackets.clear();
+    }
+    SGroupBracketLayout(molecule).update();
 }
 
 RenderOptions::RenderOptions()
@@ -225,7 +203,7 @@ void MoleculeRenderInternal::setMolecule(BaseMolecule* mol)
 
     bool superatoms = _mol->sgroups.getSGroupCount(SGroup::SG_TYPE_SUP) > 0;
     bool mulsgroups = _mol->sgroups.getSGroupCount(SGroup::SG_TYPE_MUL) > 0;
-    bool sameAtomFormulationGroups = _hasSameAtomFormulationGroups(*_mol);
+    bool sameAtomFormulationGroups = !_sameAtomFormulationGroups(*_mol).empty();
     auto isThereAtLeastOneContracted = false;
     if (superatoms || mulsgroups)
     {
@@ -776,7 +754,7 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, Rect2f parent)
             const Superatom& group = (Superatom&)sgroup;
             Sgroup& sg = _data.sgroups.push();
             QS_DEF(Array<Vec2f[2]>, brackets);
-            _placeBrackets(group, brackets);
+            _placeBrackets(sg, group.atoms, brackets);
             _loadBrackets(sg, brackets);
 
             if (group.label.size() == 0 || std::string(group.label.ptr()).empty())
@@ -852,10 +830,9 @@ void MoleculeRenderInternal::_convertCoordinate(const Array<Vec2f[2]>& original,
 void MoleculeRenderInternal::_loadBracketsAuto(const SGroup& group, Sgroup& sg)
 {
     Array<Vec2f[2]> brackets;
-    _placeBrackets(group, brackets);
+    _placeBrackets(sg, group.atoms, brackets);
 
-    const bool isBracketsCoordinates =
-        group.brackets.size() >= 2 && !group.isZeroLengthBracket(0) && !group.isZeroLengthBracket(1) && !_hasBracketedChildren(*_mol, group);
+    const bool isBracketsCoordinates = group.brackets.size() >= 2 && !group.isZeroLengthBracket(0) && !group.isZeroLengthBracket(1);
     if (isBracketsCoordinates)
     {
         Array<Vec2f[2]> temp;
@@ -880,15 +857,15 @@ void MoleculeRenderInternal::_positionIndex(Sgroup& sg, int ti, bool lower)
     index.bbp.addScaled(bracket.d, lower ? -yShift : yShift);
 }
 
-void MoleculeRenderInternal::_placeBrackets(const SGroup& group, Array<Vec2f[2]>& brackets)
+void MoleculeRenderInternal::_placeBrackets(Sgroup& /*sg*/, const Array<int>& atoms, Array<Vec2f[2]>& brackets)
 {
     auto left = brackets.push();
     auto right = brackets.push();
 
     Vec2f min, max, a, b;
-    for (int i = 0; i < group.atoms.size(); ++i)
+    for (int i = 0; i < atoms.size(); ++i)
     {
-        int aid = group.atoms[i];
+        int aid = atoms[i];
         const AtomDesc& ad = _ad(aid);
         a.sum(ad.pos, ad.boundBoxMin);
         b.sum(ad.pos, ad.boundBoxMax);
@@ -904,8 +881,6 @@ void MoleculeRenderInternal::_placeBrackets(const SGroup& group, Array<Vec2f[2]>
         }
     }
     float extent = _settings.unit * 3;
-    if (_hasBracketedChildren(*_mol, group))
-        extent *= 2;
     min.sub(Vec2f(extent, extent));
     max.add(Vec2f(extent, extent));
     left[0].set(min.x, max.y);
