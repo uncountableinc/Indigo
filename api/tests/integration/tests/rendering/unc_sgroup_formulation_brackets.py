@@ -105,6 +105,11 @@ SAME_ATOM_CASES = (
         "COM first",
         '{ "type": "COM", "atoms": [0, 1, 2], "componentOrder": 1 }, { "type": "MIX", "atoms": [0, 1, 2] }',
     ),
+    (
+        "Two components",
+        '{ "type": "MIX", "atoms": [0, 1, 2] }, { "type": "COM", "atoms": [0, 1], "componentOrder": 1 }, '
+        '{ "type": "COM", "atoms": [2], "componentOrder": 2 }',
+    ),
 )
 for name, sgroup in SAME_ATOM_CASES:
     filename = "nested-%s.png" % name.lower().replace(" ", "-")

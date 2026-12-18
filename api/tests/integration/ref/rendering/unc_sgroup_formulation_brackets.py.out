@@ -11,3 +11,4 @@ COM legacy compno: more glyphs than unnumbered COM = True
 *** nested formulation brackets leave space for the inner bracket ***
 MIX first: nested-mix-first.png rendering status: OK
 COM first: nested-com-first.png rendering status: OK
+Two components: nested-two-components.png rendering status: OK
