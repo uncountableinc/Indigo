@@ -26,18 +26,21 @@ def remove_stale_metadata(root: Path) -> None:
         for component in bom["components"]
         if component.get("bom-ref") != STALE_BOM_REF
     ]
-    bom["dependencies"] = [
-        {
-            **dependency,
-            "dependsOn": [
-                reference
-                for reference in dependency.get("dependsOn", [])
-                if reference != STALE_BOM_REF
-            ],
-        }
-        for dependency in bom["dependencies"]
-        if dependency.get("ref") != STALE_BOM_REF
-    ]
+    dependencies = []
+    for dependency in bom["dependencies"]:
+        if dependency.get("ref") == STALE_BOM_REF:
+            continue
+        if "dependsOn" in dependency:
+            dependency = {
+                **dependency,
+                "dependsOn": [
+                    reference
+                    for reference in dependency["dependsOn"]
+                    if reference != STALE_BOM_REF
+                ],
+            }
+        dependencies.append(dependency)
+    bom["dependencies"] = dependencies
     bom_path.write_text(json.dumps(bom, indent=2) + "\n")
 
 
