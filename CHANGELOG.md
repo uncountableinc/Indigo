@@ -1,3 +1,10 @@
+# Indigo 1.50.0-rc.2-unc42
+Released 2026-12-18
+
+## Bugfixes and improvements
+* Uncountable fork: load a legacy KET text node whose `pos` has fewer than three points from its text position, in place of a crash.
+
+
 # Indigo 1.50.0-rc.2-unc41
 Released 2026-12-17
 
