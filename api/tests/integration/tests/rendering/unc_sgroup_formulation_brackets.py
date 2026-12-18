@@ -6,11 +6,15 @@ sys.path.append(
         os.path.join(os.path.abspath(__file__), "..", "..", "..", "common")
     )
 )
+from common.util import compare_diff
 from env_indigo import *  # noqa
 
 indigo = Indigo()
 renderer = IndigoRenderer(indigo)
 indigo.setOption("render-output-format", "svg")
+indigo.setOption("render-svg-unique-id", False)
+
+ref_path = joinPathPy("ref/", __file__)
 
 KET_TEMPLATE = """{
   "root": { "nodes": [ { "$ref": "mol0" } ] },
@@ -80,4 +84,22 @@ for name, sgroup in CASES[:3]:
         "{0}: more glyphs than unnumbered COM = {1}".format(
             name, render_glyphs(sgroup) > unnumbered
         )
+    )
+
+print("*** nested formulation brackets leave space for the inner bracket ***")
+SAME_ATOM_CASES = (
+    (
+        "MIX first",
+        '{ "type": "MIX", "atoms": [0, 1, 2] }, { "type": "COM", "atoms": [0, 1, 2], "componentOrder": 1 }',
+    ),
+    (
+        "COM first",
+        '{ "type": "COM", "atoms": [0, 1, 2], "componentOrder": 1 }, { "type": "MIX", "atoms": [0, 1, 2] }',
+    ),
+)
+for name, sgroup in SAME_ATOM_CASES:
+    compare_diff(
+        ref_path,
+        "nested-%s.svg" % name.lower().replace(" ", "-"),
+        render_svg(sgroup),
     )

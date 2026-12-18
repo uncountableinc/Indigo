@@ -8,3 +8,6 @@ MIX subscript: more paths than MON = True
 COM: more glyphs than unnumbered COM = True
 COM subscript: more glyphs than unnumbered COM = True
 COM legacy compno: more glyphs than unnumbered COM = True
+*** nested formulation brackets leave space for the inner bracket ***
+nested-mix-first.svg:SUCCEED
+nested-com-first.svg:SUCCEED
