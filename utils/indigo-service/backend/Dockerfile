@@ -14,6 +14,10 @@ RUN apt install -y --no-install-recommends \
         unzip
 
 RUN python3 -m pip install --no-cache-dir --upgrade pip setuptools wheel
+# pip uses its vendored pkg_resources package, not its vendored setuptools metadata.
+COPY ./remove_stale_pip_setuptools_metadata.py /tmp/
+RUN python3 /tmp/remove_stale_pip_setuptools_metadata.py && \
+    rm /tmp/remove_stale_pip_setuptools_metadata.py
 # Setup celery
 COPY ./conf/celeryd.conf /etc/default/celeryd
 RUN useradd -ms /bin/bash celery || echo "User already exists."
