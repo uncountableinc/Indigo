@@ -52,12 +52,13 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | electron mass of net charge (MAT-112884) | 1 | n/a | `calc/mass_and_gross_fmla`, `service test_calculate_charged_components_mol` |
 | KET bond display (bold) | 5 | n/a | `formats/ket_bond_display` |
 | Bond crossing gaps (render2d) | 8 | n/a | `rendering/crossing_bonds` |
+| KET legacy text with a short `pos` (MAT-77441) | 1 | n/a | `IndigoCoreFormatsTest.ket_legacy_text_*` |
 
 ### File ownership
 
 - `molecule_sgroups.h` / `molecule_sgroups.cpp` — COP copolymer, COM/MON/MIX
 - `molecule_json_loader.cpp` — COM/MON/MIX, rg-label without `$refs`, KET repeated S-group atom tolerance,
-  KET empty S-group atoms tolerance, KET bond display
+  KET empty S-group atoms tolerance, KET bond display, KET legacy text with a short `pos`
 - `molecule_json_saver.cpp` — COM/MON/MIX, KET bond display
 - `molfile_loader.cpp` — COM/MON/MIX
 - `molfile_saver.cpp` — COP copolymer (v2000 `M SCN` only), COM/MON/MIX, bracket export,
