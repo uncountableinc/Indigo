@@ -20,7 +20,7 @@ entry_points = {
 
 setup_kwargs = {
     "name": "indigo-service",
-    "version": "1.50.0.rc2+unc42",
+    "version": "1.50.0.rc2+unc43",
     "description": "",
     "long_description": None,
     "author": "Ruslan Khyurri",
