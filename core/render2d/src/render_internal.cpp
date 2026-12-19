@@ -20,6 +20,7 @@
 #include "base_cpp/output.h"
 #include "base_cpp/scanner.h"
 #include "base_cpp/tree.h"
+#include "layout/sgroup_bracket_layout.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_sgroups.h"
 #include "molecule/query_molecule.h"
@@ -27,7 +28,10 @@
 #include "reaction/reaction.h"
 #include "render_context.h"
 #include "ring_marker_geometry.h"
+#include <algorithm>
 #include <regex>
+#include <utility>
+#include <vector>
 
 #ifdef _WIN32
 #pragma warning(push, 4)
@@ -45,6 +49,56 @@ static bool _isBondWide(const BondDescr& bd)
 static const char* _labelText(const SGroup& sgroup, const char* text_when_absent = "")
 {
     return sgroup.label.size() > 0 ? sgroup.label.ptr() : text_when_absent;
+}
+
+static bool _sameAtoms(const Array<int>& left, const Array<int>& right)
+{
+    if (left.size() != right.size())
+        return false;
+    std::vector<int> sorted_left(left.begin(), left.end());
+    std::vector<int> sorted_right(right.begin(), right.end());
+    std::sort(sorted_left.begin(), sorted_left.end());
+    std::sort(sorted_right.begin(), sorted_right.end());
+    return sorted_left == sorted_right;
+}
+
+// Each pair is an unparented Component and a Mixture with the same atoms. Ketcher draws such a Component inside the
+// Mixture, but SGroupNesting nests only a group whose atoms the parent strictly contains, so both get one box.
+static std::vector<std::pair<int, int>> _sameAtomFormulationGroups(BaseMolecule& molecule)
+{
+    std::vector<std::pair<int, int>> pairs;
+    const std::vector<int> parents = molecule.sgroups.resolveParents();
+    for (int component_idx = molecule.sgroups.begin(); component_idx != molecule.sgroups.end(); component_idx = molecule.sgroups.next(component_idx))
+    {
+        const SGroup& component = molecule.sgroups.getSGroup(component_idx);
+        if (component.sgroup_type != SGroup::SG_TYPE_COM || parents[component_idx] >= 0)
+            continue;
+        for (int mixture_idx = molecule.sgroups.begin(); mixture_idx != molecule.sgroups.end(); mixture_idx = molecule.sgroups.next(mixture_idx))
+        {
+            const SGroup& mixture = molecule.sgroups.getSGroup(mixture_idx);
+            if (mixture.sgroup_type == SGroup::SG_TYPE_MIX && parents[mixture_idx] < 0 && _sameAtoms(component.atoms, mixture.atoms))
+            {
+                pairs.emplace_back(component_idx, mixture_idx);
+                break;
+            }
+        }
+    }
+    return pairs;
+}
+
+// On the renderer clone only, so the parents and brackets of the source structure stay as they are: nest each such
+// Component in its Mixture and place the Mixture brackets again, outside the Component brackets.
+static void _nestSameAtomFormulationGroups(BaseMolecule& molecule)
+{
+    const std::vector<std::pair<int, int>> pairs = _sameAtomFormulationGroups(molecule);
+    if (pairs.empty())
+        return;
+    for (const auto& [component_idx, mixture_idx] : pairs)
+    {
+        molecule.sgroups.setParent(component_idx, mixture_idx);
+        molecule.sgroups.getSGroup(mixture_idx).brackets.clear();
+    }
+    SGroupBracketLayout(molecule).update();
 }
 
 RenderOptions::RenderOptions()
@@ -149,6 +203,7 @@ void MoleculeRenderInternal::setMolecule(BaseMolecule* mol)
 
     bool superatoms = _mol->sgroups.getSGroupCount(SGroup::SG_TYPE_SUP) > 0;
     bool mulsgroups = _mol->sgroups.getSGroupCount(SGroup::SG_TYPE_MUL) > 0;
+    bool sameAtomFormulationGroups = !_sameAtomFormulationGroups(*_mol).empty();
     auto isThereAtLeastOneContracted = false;
     if (superatoms || mulsgroups)
     {
@@ -165,7 +220,7 @@ void MoleculeRenderInternal::setMolecule(BaseMolecule* mol)
             }
         }
     }
-    if (mulsgroups || isThereAtLeastOneContracted && superatoms)
+    if (mulsgroups || isThereAtLeastOneContracted && superatoms || sameAtomFormulationGroups)
     {
         _prepareSGroups(isThereAtLeastOneContracted);
     }
@@ -853,6 +908,7 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
     _cloneAndFillMappings();
 
     BaseMolecule& mol = *_mol;
+    _nestSameAtomFormulationGroups(mol);
     if (collapseAtLeastOneSuperatom)
     {
         for (int i = mol.sgroups.begin(); i != mol.sgroups.end(); i = mol.sgroups.next(i))

@@ -1,0 +1,4 @@
+unc-parent-root-first.png rendering status: OK
+Explicit parents render the same in both orders = True
+unc-parent-trees-first.png rendering status: OK
+Separate parent trees render the same in both orders = True
