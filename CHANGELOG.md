@@ -1,3 +1,9 @@
+# Indigo 1.50.0-rc.2-unc43
+
+## Bugfixes and improvements
+* Uncountable fork: separate the brackets of an unparented Mixture and Component that cover the same atoms.
+
+
 # Indigo 1.50.0-rc.2-unc42
 Released 2026-12-18
 
