@@ -76,7 +76,7 @@ static std::vector<std::pair<int, int>> _sameAtomFormulationGroups(BaseMolecule&
         for (int mixture_idx = molecule.sgroups.begin(); mixture_idx != molecule.sgroups.end(); mixture_idx = molecule.sgroups.next(mixture_idx))
         {
             const SGroup& mixture = molecule.sgroups.getSGroup(mixture_idx);
-            if (mixture.sgroup_type == SGroup::SG_TYPE_MIX && parents[mixture_idx] != component_idx && _sameAtoms(component.atoms, mixture.atoms))
+            if (mixture.sgroup_type == SGroup::SG_TYPE_MIX && parents[mixture_idx] < 0 && _sameAtoms(component.atoms, mixture.atoms))
             {
                 pairs.emplace_back(component_idx, mixture_idx);
                 break;
