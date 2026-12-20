@@ -21,6 +21,9 @@ for a start.
 
 # Build
 
+The backend listens on `0.0.0.0:80` by default. Set `INDIGO_GUNICORN_BIND` to
+an address such as `0.0.0.0:8080` to change the listener.
+
 ## Setting it up
 
 First, make sure you have fairly recent version of
