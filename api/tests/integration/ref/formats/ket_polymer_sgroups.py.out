@@ -58,4 +58,4 @@ rejected-connectivity-unknown: molecule json loader: S-group #0 of molecule #0 h
 rejected-subtype-unknown: molecule json loader: S-group #0 of molecule #0 has 'subtype' "BLK", which is not a copolymer subtype
 rejected-multiplier-missing: molecule json loader: S-group #0 of molecule #0 has no 'mul' integer
 accepted-atom-repeated: loaded
-rejected-atoms-empty: molecule json loader: S-group #0 of molecule #0 has an empty 'atoms' array, which only a data S-group may have
+accepted-atoms-empty: loaded

@@ -26,6 +26,7 @@
 #include "reaction/query_reaction.h"
 #include "reaction/reaction.h"
 #include "render_context.h"
+#include "ring_marker_geometry.h"
 #include <regex>
 
 #ifdef _WIN32
@@ -265,6 +266,8 @@ void MoleculeRenderInternal::render()
     _applyBondOffset();
 
     _setBondCenter();
+
+    _findBondCrossings();
 
     _renderBonds();
 
@@ -656,6 +659,24 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, Rect2f parent)
         {
             Sgroup& sg = _data.sgroups.push();
             _loadBracketsAuto(sgroup, sg);
+            parent = ILLEGAL_RECT();
+        }
+
+        if (sgroup.sgroup_type == SGroup::SG_TYPE_COM || sgroup.sgroup_type == SGroup::SG_TYPE_MIX)
+        {
+            Sgroup& sg = _data.sgroups.push();
+            _loadBracketsAuto(sgroup, sg);
+            int tiIndex = _pushTextItem(sg, RenderItem::RIT_SGROUP);
+            TextItem& index = _data.textitems[tiIndex];
+            index.fontsize = FONT_SIZE_ATTR;
+            const bool has_label = sgroup.label.size() > 0 && sgroup.label[0] != 0;
+            const char* label = has_label ? sgroup.label.ptr() : (sgroup.sgroup_type == SGroup::SG_TYPE_MIX ? "mix" : "c");
+            // Ketcher saves the default "c" label with each component, so the order follows any label
+            if (sgroup.sgroup_type == SGroup::SG_TYPE_COM && sgroup.hasComponentOrder())
+                bprintf(index.text, "%s%d", label, sgroup.component_order);
+            else
+                bprintf(index.text, "%s", label);
+            _positionIndex(sg, tiIndex, true);
             parent = ILLEGAL_RECT();
         }
 
@@ -1312,12 +1333,16 @@ void MoleculeRenderInternal::_findRings()
         Ring& ring = _data.rings[i];
 
         Array<Vec2f> pp;
+        std::vector<Vec2f> points;
         for (int j = 0; j < ring.bondEnds.size(); ++j)
+        {
             pp.push().copy(_ad(_be(ring.bondEnds[j]).aid).pos);
+            points.push_back(pp.top());
+        }
 
-        for (int j = 0; j < ring.bondEnds.size(); ++j)
-            ring.center.add(pp[j]);
-        ring.center.scale(1.0f / ring.bondEnds.size());
+        ring.marker = fitRingMarkerGeometry(points);
+        ring.center = ring.marker.center;
+        float radius = -1;
 
         //{
         //   TextItem ti;
@@ -1328,18 +1353,17 @@ void MoleculeRenderInternal::_findRings()
         //   _cw.drawTextItemText(ti);
         //}
 
-        float r = -1;
         for (int j = 0; j < ring.bondEnds.size(); ++j)
         {
             Vec2f df;
             BondEnd& be = _be(ring.bondEnds[j]);
             df.diff(pp[j], ring.center);
-            float l = fabs(Vec2f::dot(df, be.lnorm));
-            if (r < 0 || l < r)
-                r = l;
+            float distance = fabs(Vec2f::dot(df, be.lnorm));
+            if (radius < 0 || distance < radius)
+                radius = distance;
             ring.angles.push(atan2(df.y, df.x));
         }
-        ring.radius = r;
+        ring.radius = radius;
 
         ring.aromatic = true;
         int dblBondCount = 0;

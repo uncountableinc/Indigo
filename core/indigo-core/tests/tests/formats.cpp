@@ -37,6 +37,7 @@
 #include <molecule/cml_saver.h>
 #include <molecule/molecule_cdxml_loader.h>
 #include <molecule/molecule_cdxml_saver.h>
+#include <molecule/molecule_gross_formula.h>
 #include <molecule/molecule_json_loader.h>
 #include <molecule/molecule_json_saver.h>
 #include <molecule/molecule_mass.h>
@@ -116,6 +117,75 @@ TEST_F(IndigoCoreFormatsTest, save_cdxml)
     saver.saveMolecule(t_mol);
 
     ASSERT_TRUE(out.size() > 2000);
+}
+
+TEST_F(IndigoCoreFormatsTest, cdxml_preserves_explicit_zero_hydrogens_on_carbonyl_carbon)
+{
+    const char* cdxml = R"CDXML(<?xml version="1.0" encoding="UTF-8" ?>
+<CDXML BondLength="14.94">
+<page id="1">
+<fragment id="2">
+<n id="3" p="0 0" Element="27" NumHydrogens="0"/>
+<n id="4" p="14.94 0" Element="6" NumHydrogens="0"/>
+<n id="5" p="29.88 0" Element="8" NumHydrogens="0"/>
+<b id="6" B="3" E="4"/>
+<b id="7" B="4" E="5" Order="2"/>
+</fragment>
+</page></CDXML>)CDXML";
+
+    BufferScanner scanner(cdxml);
+    MoleculeCdxmlLoader loader(scanner);
+    Molecule molecule;
+    loader.loadMolecule(molecule);
+
+    Array<int> gross;
+    MoleculeGrossFormula::collect(molecule, gross);
+    Array<char> formula;
+    MoleculeGrossFormula::toString(gross, formula);
+
+    ASSERT_STREQ("C O Co", formula.ptr());
+}
+
+namespace
+{
+    Rect2f loadLegacyKetTextBox(const std::string& pos)
+    {
+        const std::string ket =
+            R"({"root":{"nodes":[{"type":"text","data":{"content":"{\"blocks\":[{\"text\":\"heat\"}],\"entityMap\":{}}","position":{"x":3.5,"y":0.5,"z":0},"pos":)" +
+            pos + "}}]}}";
+        rapidjson::Document data;
+        data.Parse(ket.c_str());
+        MoleculeJsonLoader loader(data);
+        Molecule molecule;
+        loader.loadMolecule(molecule);
+        Rect2f box;
+        molecule.meta().getMetaObject(SimpleTextObject::CID, 0).getBoundingBox(box);
+        return box;
+    }
+} // namespace
+
+// Ketcher keeps a legacy text box as four corners from the top-left and writes a
+// shorter pos array as it is. Reading the third corner of such an array ran past
+// its end and crashed the process.
+TEST_F(IndigoCoreFormatsTest, ket_legacy_text_without_four_corners_sits_at_its_position)
+{
+    for (const char* pos : {"[]", R"([{"x":4,"y":0.2,"z":0}])", R"([{"x":3,"y":1,"z":0},{"x":4,"y":0.2,"z":0}])"})
+    {
+        const Rect2f box = loadLegacyKetTextBox(pos);
+        EXPECT_FLOAT_EQ(3.5f, box.left()) << pos;
+        EXPECT_FLOAT_EQ(3.5f, box.right()) << pos;
+        EXPECT_FLOAT_EQ(0.5f, box.bottom()) << pos;
+        EXPECT_FLOAT_EQ(0.5f, box.top()) << pos;
+    }
+}
+
+TEST_F(IndigoCoreFormatsTest, ket_legacy_text_box_spans_its_first_and_third_corners)
+{
+    const Rect2f box = loadLegacyKetTextBox(R"([{"x":3,"y":1,"z":0},{"x":3,"y":0.2,"z":0},{"x":4,"y":0.2,"z":0},{"x":4,"y":1,"z":0}])");
+    EXPECT_FLOAT_EQ(3.0f, box.left());
+    EXPECT_FLOAT_EQ(4.0f, box.right());
+    EXPECT_FLOAT_EQ(0.2f, box.bottom());
+    EXPECT_FLOAT_EQ(1.0f, box.top());
 }
 
 // Binary CDX stores the radical as a number, CDXML by its name, and the reader

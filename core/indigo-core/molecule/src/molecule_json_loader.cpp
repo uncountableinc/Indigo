@@ -957,6 +957,30 @@ void MoleculeJsonLoader::parseBonds(const rapidjson::Value& bonds, BaseMolecule&
                     _pqmol->selectBond(bond_idx);
             }
         }
+        if (b.HasMember("display"))
+        {
+            const Value& display = b["display"];
+            if (!display.IsString() || std::string(display.GetString()) != "bold")
+                throw Error("bond #%d has an unsupported display value", i);
+            int order = b.HasMember("type") ? b["type"].GetInt() : BOND_ZERO;
+            int stereo = b.HasMember("stereo") ? b["stereo"].GetInt() : BIOVIA_STEREO_NO;
+            if (b.HasMember("customQuery") || order < BOND_SINGLE || order > BOND_AROMATIC || stereo != BIOVIA_STEREO_NO)
+                throw Error("bond #%d: a bold display needs a single, double, triple or aromatic bond without stereo", i);
+            mol.setBondDisplay(bond_idx, BOND_DISPLAY_BOLD);
+        }
+        if (b.HasMember(KetKeyCrossing))
+        {
+            const Value& crossing = b[KetKeyCrossing];
+            if (!crossing.IsString())
+                throw Error("bond #%d has an unsupported crossing value", i);
+            const std::string crossing_value = crossing.GetString();
+            if (crossing_value == "front")
+                mol.setBondCrossing(bond_idx, BOND_CROSSING_FRONT);
+            else if (crossing_value == "back")
+                mol.setBondCrossing(bond_idx, BOND_CROSSING_BACK);
+            else
+                throw Error("bond #%d has an unsupported crossing value", i);
+        }
     }
 }
 
@@ -1214,8 +1238,6 @@ namespace
                 throw Error("%s refers to atom %s, which the molecule does not have", entry.name.c_str(), jsonText(atoms[i]).c_str());
             entry.atoms.insert(atoms[i].GetInt());
         }
-        if (entry.atoms.empty() && !entry.query_component && entry.sg_type != SGroup::SG_TYPE_DAT)
-            throw Error("%s has an empty '%s' array, which only a data S-group may have", entry.name.c_str(), KetKeyAtoms);
 
         if (s.HasMember(KetKeyBonds))
         {
@@ -2681,7 +2703,8 @@ void MoleculeJsonLoader::loadMetaObjects(rapidjson::Value& meta_objects, MetaDat
                         if (sobj.HasMember("pos"))
                         {
                             auto pos = sobj["pos"].GetArray();
-                            if (pos.Size())
+                            // the box is four corners from the top-left; a shorter array has no opposite corner
+                            if (pos.Size() > 2)
                             {
                                 lt = Vec2f(pos[0]["x"].GetFloat(), pos[0]["y"].GetFloat());
                                 rb = Vec2f(pos[2]["x"].GetFloat(), pos[2]["y"].GetFloat());

@@ -64,6 +64,7 @@ namespace indigo
     // KetKeyAtoms above; its type is a name of the S-group type table, spelled exactly.
     inline constexpr const char* KetKeySGroups = "sgroups";
     inline constexpr const char* KetKeyBonds = "bonds";
+    inline constexpr const char* KetKeyCrossing = "crossing";
     inline constexpr const char* KetKeyParentId = "parentId";
     inline constexpr const char* KetKeyConnectivity = "connectivity";
     inline constexpr const char* KetKeySubtype = "subtype";

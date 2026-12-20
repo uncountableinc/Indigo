@@ -235,6 +235,7 @@ void BondDescr::clear()
     isShort = false;
     length = 0;
     norm = dir = vb = ve = center = {0, 0};
+    crossingGaps.clear();
 }
 
 int BondDescr::getBondEnd(int aid) const
@@ -259,6 +260,7 @@ void Ring::clear()
     aromatic = true;
     center.set(0, 0);
     radius = 0;
+    marker = RingMarkerGeometry();
 }
 
 MoleculeRenderData::MoleculeRenderData()

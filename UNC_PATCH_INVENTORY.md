@@ -37,6 +37,7 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | gross formula isotope reset | 1 | 1 | **none** |
 | bracket export mol2000/3000 | 2 | 2 | `formats/unc_sgroup_bracket_export` |
 | COM/MON/MIX sgroup types | 7 | 7 | `basic/unc_sgroup_formulation_types` |
+| COM/MIX sgroup brackets (MAT-105869) | 1 | 1 | `rendering/unc_sgroup_formulation_brackets` |
 | CDXML boronic acid (MAT-72091) | 1 | 1 | 3 |
 | SDF reaction export (MAT-73021) | 1 | 1 | `service test_convert_reaction_to_sdf` |
 | CIP R/S labeling (MAT-75502) | 3 | 2 | `basic/unc_cip_and_group_rs` |
@@ -47,16 +48,23 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 | CDXML label styling (MAT-77102) | 2 | 2 | 20 |
 | CDX header at input start (MAT-102111) | 1 | n/a | `formats/unc_cdxml_reaction_embedded_cdx_header` |
 | KET repeated S-group atom tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.DuplicateSGroupAtomIsAcceptedAndDeduplicated` |
+| KET empty S-group atoms tolerance | 1 | n/a | `formats/ket_polymer_sgroups`, `IndigoCoreHapticKetTest.EmptySGroupAtomsAreAccepted` |
+| electron mass of net charge (MAT-112884) | 1 | n/a | `calc/mass_and_gross_fmla`, `service test_calculate_charged_components_mol` |
+| KET bond display (bold) | 5 | n/a | `formats/ket_bond_display` |
+| Bond crossing gaps (render2d) | 8 | n/a | `rendering/crossing_bonds` |
+| KET legacy text with a short `pos` (MAT-77441) | 1 | n/a | `IndigoCoreFormatsTest.ket_legacy_text_*` |
 
 ### File ownership
 
 - `molecule_sgroups.h` / `molecule_sgroups.cpp` — COP copolymer, COM/MON/MIX
-- `molecule_json_loader.cpp` — COM/MON/MIX, rg-label without `$refs`, KET repeated S-group atom tolerance
-- `molecule_json_saver.cpp` — COM/MON/MIX
+- `molecule_json_loader.cpp` — COM/MON/MIX, rg-label without `$refs`, KET repeated S-group atom tolerance,
+  KET empty S-group atoms tolerance, KET bond display, KET legacy text with a short `pos`
+- `molecule_json_saver.cpp` — COM/MON/MIX, KET bond display
 - `molfile_loader.cpp` — COM/MON/MIX
 - `molfile_saver.cpp` — COP copolymer (v2000 `M SCN` only), COM/MON/MIX, bracket export,
   multi-string wrapping
-- `base_molecule.cpp` — COM/MON/MIX
+- `base_molecule.cpp` — COM/MON/MIX, KET bond display
+- `base_molecule.h` / `base_molecule_misc.cpp` — KET bond display
 - `molecule_layout.cpp` — bracket export, COP copolymer (bracket placement)
 - `molecule_gross_formula.cpp` — gross formula isotope reset
 - `molecule_cip_calculator.h` / `.cpp` — CIP R/S, CIP axial P/M, CIP automorphism gate
@@ -66,6 +74,38 @@ Collisions are against `indigo-1.34.0..indigo-1.46.0`.
 - `reaction_multistep_detector.cpp` — abbreviation roles
 - `reaction_auto_loader.cpp` — CDX header at input start
 - `utils/indigo-service/backend/service/v2/indigo_api.py` — SDF reaction export
+- `molecule_mass.cpp` — electron mass of net charge
+- `render_bond_crossings.h` / `.cpp`, `render_common.h` / `.cpp`, `render_internal.h` / `.cpp`,
+  `render_internal_bonds.cpp`, `render_internal_render.cpp` — bond crossing gaps
+
+## KET bond display
+
+A KET bond may carry `"display": "bold"`, the ChemDraw Bold display with no chemical meaning. The
+molecule keeps it in a per-bond side table that clone, submolecule, merge, bond and atom removal
+and bond flipping maintain, and the KET saver writes it back. The loader rejects another value, and
+bold on a bond with stereo or a type outside 1 to 4. Upstream has no bond display. Behaviour:
+[.memory-bank/features/bond-display.md](.memory-bank/features/bond-display.md).
+
+## Bond crossing gaps
+
+Where two drawn bond lines cross at an interior point of both and share no atom, the renderer leaves
+a gap in the back one, so the picture shows which bond is in front. Haptic lines take part. The
+front bond is the one with the higher KET `crossing` value, then the one the haptic rule picks, then
+the later one in KET order. The back bond is drawn in pieces rather than under a white halo, so the
+gap shows on any background. Upstream draws both lines whole. Behaviour:
+[.memory-bank/features/bond-crossings.md](.memory-bank/features/bond-crossings.md).
+
+## Electron mass of the net charge
+
+`MoleculeMass::monoisotopicMass` subtracts the CODATA 2018 electron mass for each unit of net
+charge of the atoms that it counts, so a cation is lighter and an anion is heavier than its neutral
+formula: `[NH4+]` gives 18.0338252 where upstream gives 18.0343738. Molecular weight, most abundant
+mass, nominal mass and the gross formula stay neutral. The bingo `test_mass` expectations of four
+charged queries (494, 591, 819, 1181) move by one in the first decimal with it.
+
+Upstream asks for the same correction in epam/Indigo#3571, which is open. At each bump, check
+whether upstream implemented it, and drop this patch if upstream now returns 18.0338252 for
+`[NH4+]`.
 
 ## Coverage
 
@@ -292,6 +332,7 @@ gone:
 | KET `MON` type | kept: upstream's `isKetSGroupType` in `ket_keys.h` refuses MON in the KET reader and writer, so the fork ref of `formats/ket_polymer_sgroups` records `rejected-type-mon: loaded` |
 | bracket export, multi-string wrap, rg-label, gross formula, CIP, CDXML, abbreviation roles | reapplied unchanged |
 | KET repeated S-group atom | added after the merge: upstream 1.50 throws `refers to atom N twice` in the KET reader where 1.46 accepted a repeated atom, so stored structures failed to load. The fork reader skips the repeat in both `parseSGroups` and its validation pass |
+| KET empty S-group atoms | added after the merge: upstream 1.50 throws `has an empty 'atoms' array, which only a data S-group may have` in the KET reader where 1.46 loaded a group of any type without atoms, so stored structures failed to load. The fork validation pass accepts the empty array, and `parseSGroups` creates the group without atoms |
 
 The ketcher fork reads `compno`. Until it moves to upstream 3.22, which reads `componentOrder`,
 a KET written by this release loses the component order in the fork's ketcher. Ship the platform

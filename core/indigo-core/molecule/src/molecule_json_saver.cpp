@@ -530,6 +530,24 @@ void MoleculeJsonSaver::saveBonds(BaseMolecule& mol, JsonWriter& writer)
                 }
             }
 
+            if (mol.getBondDisplay(i) == BOND_DISPLAY_BOLD)
+            {
+                writer.Key("display");
+                writer.String("bold");
+            }
+
+            const int crossing = mol.getBondCrossing(i);
+            if (crossing == BOND_CROSSING_FRONT)
+            {
+                writer.Key(KetKeyCrossing);
+                writer.String("front");
+            }
+            else if (crossing == BOND_CROSSING_BACK)
+            {
+                writer.Key(KetKeyCrossing);
+                writer.String("back");
+            }
+
             writer.EndObject();
         }
     }

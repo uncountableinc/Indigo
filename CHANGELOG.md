@@ -1,3 +1,41 @@
+# Indigo 1.50.0-rc.2-unc42
+Released 2026-12-18
+
+## Bugfixes and improvements
+* Uncountable fork: load a legacy KET text node whose `pos` has fewer than three points from its text position, in place of a crash.
+
+
+# Indigo 1.50.0-rc.2-unc41
+Released 2026-12-17
+
+## Bugfixes and improvements
+* Uncountable fork: render Component and Mixture S-group brackets.
+* Uncountable fork: apply explicit zero hydrogens from CDXML atoms.
+
+
+# Indigo 1.50.0-rc.2-unc40
+Released 2026-12-10
+
+## Bugfixes and improvements
+* Uncountable fork: load and save the optional KET bond `crossing` value (`front` or `back`).
+* Uncountable fork: draw a gap in the back bond where two bonds cross.
+* Uncountable fork: render explicit bold bond display with bold geometry.
+
+
+# Indigo 1.50.0-rc.2-unc39
+Released 2026-12-07
+
+## Bugfixes and improvements
+* Uncountable fork: subtract the electron mass of the net charge in the monoisotopic mass.
+
+
+# Indigo 1.50.0-rc.2-unc38
+Released 2026-12-03
+
+## Bugfixes and improvements
+* Uncountable fork: accept KET S-groups with an empty atoms array.
+
+
 # Indigo 1.50.0-rc.2-unc37
 Released 2026-12-03
 

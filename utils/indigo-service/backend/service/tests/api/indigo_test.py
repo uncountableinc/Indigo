@@ -2315,6 +2315,30 @@ M  END
             "C 74.87 H 25.13; C 79.89 H 20.11", result_data["mass-composition"]
         )
 
+    def test_calculate_charged_components_mol(self):
+        headers, data = self.get_headers(
+            {
+                "struct": "C[N+](C)(C)C.[OH-]",
+                "properties": (
+                    "molecular-weight",
+                    "monoisotopic-mass",
+                    "gross",
+                ),
+            }
+        )
+        result = requests.post(
+            self.url_prefix + "/calculate", headers=headers, data=data
+        )
+        self.assertEqual(200, result.status_code)
+        result_data = json.loads(result.text)
+        self.assertEqual(
+            "74.0964253; 17.0032886", result_data["monoisotopic-mass"]
+        )
+        self.assertEqual(
+            "74.1469989; 17.0069996", result_data["molecular-weight"]
+        )
+        self.assertEqual("C4 H12 N; H O", result_data["gross"])
+
     def test_calculate_polymer(self):
         headers, data = self.get_headers(
             {

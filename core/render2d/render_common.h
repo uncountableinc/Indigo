@@ -24,7 +24,9 @@
 #include "layout/metalayout.h"
 #include "molecule/elements.h"
 #include "reaction/base_reaction.h"
+#include "render_bond_crossings.h"
 #include "render_cdxml.h"
+#include "ring_marker_geometry.h"
 
 #include <memory>
 #include <string>
@@ -357,6 +359,7 @@ namespace indigo
         int tiTopology;
         int topology;
         int reactingCenter;
+        std::vector<CrossingGap> crossingGaps;
 
     private:
         BondDescr(const BondDescr& bd);
@@ -373,6 +376,7 @@ namespace indigo
         bool aromatic;
         Vec2f center;
         float radius;
+        RingMarkerGeometry marker;
 
     private:
         Ring(const Ring& r);
