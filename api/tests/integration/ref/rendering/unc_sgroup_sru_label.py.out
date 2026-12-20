@@ -1,2 +1,6 @@
-Rendered SRU subscript: 7-9
-Rendered SRU subscript: %s%n
+unc_sru_range.png rendering status: OK
+7-9 glyphs: 0-1 0-2 0-3 1-1 1-2 0-4 1-1 1-2 0-5 1-1 1-2 0-5 1-1 1-2 0-4
+7-9 glyph outlines: f7034ede61b49295b2d11c997af9c24d19297a7f2422636fe85204a6e7bdf2ad
+unc_sru_percent.png rendering status: OK
+%s%n glyphs: 0-1 0-2 0-1 0-3 1-1 1-2 0-4 1-1 1-2 0-5 1-1 1-2 0-5 1-1 1-2 0-4
+%s%n glyph outlines: 819e268ac88180a68875b8ea3cbf645921df2d6420ff927f171c44fd402c3aa5

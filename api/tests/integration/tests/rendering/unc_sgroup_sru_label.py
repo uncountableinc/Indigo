@@ -1,5 +1,8 @@
+import errno
+import hashlib
 import json
 import os
+import re
 import sys
 
 sys.path.append(
@@ -8,12 +11,13 @@ sys.path.append(
     )
 )
 from env_indigo import *  # noqa
+from rendering import checkImageSimilarity
 
 indigo = Indigo()
 renderer = IndigoRenderer(indigo)
 
 
-def render_sru_label(label):
+def load_sru(label):
     ket = {
         "root": {"nodes": [{"$ref": "mol0"}]},
         "mol0": {
@@ -39,17 +43,38 @@ def render_sru_label(label):
             ],
         },
     }
-    molecule = indigo.loadMolecule(json.dumps(ket))
-    return "".join(chr(b & 0xFF) for b in renderer.renderToBuffer(molecule))
+    return indigo.loadMolecule(json.dumps(ket))
 
 
-indigo.setOption("render-output-format", "svg")
+output_dir = joinPathPy("out", __file__)
+if not os.path.exists(output_dir):
+    try:
+        os.makedirs(output_dir)
+    except OSError as error:
+        if error.errno != errno.EEXIST:
+            raise
+
 indigo.setOption("render-svg-unique-id", False)
-if render_sru_label("7-9") == render_sru_label("n"):
-    raise AssertionError("Rendered output did not contain the repeat range")
-render_sru_label("%s%n")
-print("Rendered SRU subscript: 7-9")
-print("Rendered SRU subscript: %s%n")
+for label, filename in (
+    ("7-9", "unc_sru_range.png"),
+    ("%s%n", "unc_sru_percent.png"),
+):
+    molecule = load_sru(label)
+    indigo.setOption("render-output-format", "png")
+    renderer.renderToFile(molecule, os.path.join(output_dir, filename))
+    print(
+        checkImageSimilarity(filename, "sgroup_label/" + filename, shared=True)
+    )
+
+    indigo.setOption("render-output-format", "svg")
+    svg = "".join(chr(b & 0xFF) for b in renderer.renderToBuffer(molecule))
+    glyphs = re.findall('href="#glyph-([0-9]+-[0-9]+)"', svg)
+    print("%s glyphs: %s" % (label, " ".join(glyphs)))
+    outlines = re.findall(
+        '<g id="glyph-[0-9]+-[0-9]+">.*?</g>', svg, re.DOTALL
+    )
+    digest = hashlib.sha256("".join(outlines).encode("utf-8")).hexdigest()
+    print("%s glyph outlines: %s" % (label, digest))
 
 if isIronPython():
     renderer.Dispose()
