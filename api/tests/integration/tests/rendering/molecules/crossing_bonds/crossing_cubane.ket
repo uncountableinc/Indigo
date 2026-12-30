@@ -1,0 +1,32 @@
+{
+    "root": {
+        "nodes": [{"$ref": "mol0"}]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {"label": "C", "location": [0.000, 0.000, 0.0]},
+            {"label": "C", "location": [1.099, 0.199, 0.0]},
+            {"label": "C", "location": [1.959, -0.298, 0.0]},
+            {"label": "C", "location": [0.952, -0.550, 0.0]},
+            {"label": "C", "location": [1.494, 0.388, 0.0]},
+            {"label": "C", "location": [0.575, 0.964, 0.0]},
+            {"label": "C", "location": [1.572, 1.050, 0.0]},
+            {"label": "C", "location": [2.400, 0.532, 0.0]}
+        ],
+        "bonds": [
+            {"type": 1, "atoms": [0, 1]},
+            {"type": 1, "atoms": [1, 2]},
+            {"type": 1, "atoms": [2, 3]},
+            {"type": 1, "atoms": [3, 0]},
+            {"type": 1, "atoms": [3, 4]},
+            {"type": 1, "atoms": [4, 5]},
+            {"type": 1, "atoms": [5, 0]},
+            {"type": 1, "atoms": [5, 6]},
+            {"type": 1, "atoms": [6, 1]},
+            {"type": 1, "atoms": [6, 7]},
+            {"type": 1, "atoms": [7, 2]},
+            {"type": 1, "atoms": [7, 4]}
+        ]
+    }
+}
