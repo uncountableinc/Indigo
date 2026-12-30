@@ -80,7 +80,11 @@ def gaps(line, pieces):
     ]
 
 
-PIECE_FIXTURES = ("crossing_labelled.ket", "crossing_near_atom.ket")
+PIECE_FIXTURES = (
+    "crossing_labelled.ket",
+    "crossing_near_atom.ket",
+    "crossing_cubane.ket",
+)
 
 # An any bond needs a query molecule.
 for name, load in [
@@ -90,6 +94,7 @@ for name, load in [
     ("crossing_any.ket", indigo.loadQueryMoleculeFromFile),
     ("crossing_labelled.ket", indigo.loadMoleculeFromFile),
     ("crossing_near_atom.ket", indigo.loadMoleculeFromFile),
+    ("crossing_cubane.ket", indigo.loadMoleculeFromFile),
     ("crossing_v2000.mol", indigo.loadMoleculeFromFile),
     ("crossing_v3000.mol", indigo.loadMoleculeFromFile),
     ("crossing.cdxml", indigo.loadMoleculeFromFile),

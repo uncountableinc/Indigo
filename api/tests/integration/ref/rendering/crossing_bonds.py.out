@@ -29,15 +29,32 @@ bond 12-13: gap 0.25 from 0.37
 bond 12-13: pieces 0.15 0.15
 bond 14-15: pieces 1.00
 *** crossing_near_atom.ket ***
-bond 0-1: pieces 0.73
+bond 0-1: gap 0.13 from 0.73
+bond 0-1: pieces 0.73 0.13
 bond 2-3: pieces 1.00
-bond 4-5: pieces 0.73
+bond 4-5: gap 0.13 from 0.13
+bond 4-5: pieces 0.13 0.73
 bond 6-7: pieces 1.00
 bond 8-9: gap 0.23 from 0.58
 bond 8-9: pieces 0.58 0.18
 bond 10-11: pieces 1.00
 bond 12-13: pieces 0.51
 bond 14-15: pieces 1.00
+*** crossing_cubane.ket ***
+bond 0-1: pieces 1.09
+bond 1-2: gap 0.21 from 0.16
+bond 1-2: pieces 0.15 0.61
+bond 2-3: pieces 1.02
+bond 3-0: pieces 1.08
+bond 3-4: pieces 1.05
+bond 4-5: gap 0.21 from 0.14
+bond 4-5: pieces 0.15 0.69
+bond 5-0: pieces 1.10
+bond 5-6: pieces 0.99
+bond 6-1: pieces 0.95
+bond 6-7: pieces 0.97
+bond 7-2: pieces 0.94
+bond 7-4: pieces 0.89
 *** crossing_v2000.mol ***
 bond 0-1: gap 0.23 from 0.38
 bond 4-5: gap 0.57 from 0.22

@@ -30,10 +30,9 @@ Rendering, with no option: every render of a molecule applies it. KET: the optio
   length on each side. The bond length is the mean bond length of the molecule. The gap is never
   narrower than the front line across the crossing angle.
 - WHEN a gap would leave a visible piece of the back bond shorter than 0.15 bond length on one side,
-  counted from the atom label or atom centre, THEN the piece is dropped and the gap runs to that end
-  of the bond, so the clearance past the front line stays.
-- WHEN both sides would drop, so the back bond would vanish, THEN the gap narrows until each side keeps
-  a piece of 0.15 bond length, and no further than the front line across the crossing angle.
+  counted from the atom label or atom centre, THEN the gap narrows on that side until the piece is
+  0.15 bond length, and no further than the front line across the crossing angle. The back bond so
+  keeps a piece at each of its atoms, as in a cage such as cubane, where a crossing lies near an atom.
 - WHEN the back bond is a wedge, hashed, wavy, bold stereo, dative or hydrogen bond THEN it is drawn
   whole. As a front bond it still cuts the other one.
 - WHEN two bonds share an atom, touch at an end, run parallel, or overlap on one line THEN both are
